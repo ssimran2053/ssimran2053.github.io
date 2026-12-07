@@ -593,3 +593,5 @@ html[data-theme="light"] .ttt-cell.you { color: #0b5cad; }
 html[data-theme="light"] .ttt-cell.bot { color: #9a5b00; }
 html[data-theme="light"] .ttt-cell.last { border-color: #9a5b00; box-shadow: 0 0 0 1px #9a5b00 inset; }
 html[data-theme="light"] .txbar .rail { background: #dde4eb; }
+a.tile { color: inherit; text-decoration: none; transition: transform .2s, border-color .2s; }
+a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: var(--link); border-top-color: var(--ack); outline: none; }
