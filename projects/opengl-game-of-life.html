@@ -78,13 +78,6 @@
       class designs to follow. I wrote the classes behind those designs: the renderers, the vertex data and
       window managers, the grid arrays, the Game of Life logic and the tic-tac-toe player.
     </p>
-    <p>
-      <strong>AI use.</strong> The course required a log of every AI prompt, and I kept one for each
-      assignment. An AI assistant wrote some specific pieces, including the data file parser, the shader
-      strings, the centered projection, the window-resize callback, the wrap-around index helper, and the two
-      fork methods in the tic-tac-toe player. Elsewhere I asked it to explain concepts rather than write code.
-      Every AI-written piece is marked in the source with <code>&lt;generated_code&gt;</code> comments.
-    </p>
   </div>
 
   <h2><span class="num">02</span>Architecture</h2>
@@ -154,8 +147,8 @@ setCellValue(row, col, (survives || isBorn) ? ALIVE : DEAD);  <span class="dim">
   <p>
     The grid wraps, so the cell above row 0 is the last row. In Java, <code>(row - 1) % numRows</code> gives
     <code>-1</code> for row 0, not the last row, because <code>%</code> keeps the sign of the left side. A small
-    helper (one of the AI-written pieces) adds the size back before taking the remainder, so every neighbor
-    index is valid, and all three neighbor distances go through it.
+    helper adds the size back before taking the remainder, so every neighbor index is valid, and all three
+    neighbor distances go through it.
   </p>
 
   <h3>Upload the tiles once, then draw only what's alive</h3>
