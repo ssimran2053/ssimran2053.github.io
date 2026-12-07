@@ -45,7 +45,7 @@
     <div><dt>Source</dt><dd>Private repository (graded coursework)</dd></div>
   </dl>
 
-  <figure class="gol-pair">
+  <figure class="gol-pair" id="top-gol">
     <div>
       <video src="../img/csc133-gol.mp4" poster="../img/csc133-gol-poster.webp" width="698" height="608" autoplay muted loop playsinline aria-label="Screen recording of my Java OpenGL program running Conway's Game of Life on my Mac: colored tiles on black change each generation until a six-cell beehive remains."></video>
       <p class="gol-cap"><b>Recorded on my Mac.</b> The real OpenGL window, one generation every 300 ms.</p>
@@ -70,18 +70,16 @@
     order:
   </p>
   <ol class="steps">
-    <li><strong>Bunny from a data file.</strong> Read comma- and whitespace-separated triangle data, expand it into per-vertex positions and colors, and fit an orthographic projection around the model so it's centered.</li>
+    <li><strong>Bunny from a data file.</strong> Read comma- and whitespace-separated triangle data, expand it into per-vertex positions and colors, and fit an orthographic projection around the model so it's centered.
+      <figure class="step-shot"><img src="../img/csc133-bunny.webp" width="1200" height="941" loading="lazy" alt="Assignment 1: a low-poly bunny made of colored triangles, centered on a blue background in a window titled CSC 133."><figcaption>The bunny, drawn from the triangle data file. Screenshot from my Mac.</figcaption></figure></li>
     <li><strong>Window manager.</strong> Moved all GLFW window setup into <code>SSWindowManager</code>, a single shared instance that owns the window, makes its OpenGL context current, and handles resizing.</li>
     <li><strong>Tic-tac-toe player.</strong> A console game against the machine. It has <a href="tic-tac-toe-ai.html">its own page</a>, where you can play it.</li>
-    <li><strong>Tile grid with modern shaders.</strong> Switched from old fixed-function shaders to GLSL 330 with vertex attributes. Each vertex carries position, texture coordinates and color in one interleaved buffer, and tiles are drawn from an index buffer.</li>
+    <li><strong>Tile grid with modern shaders.</strong> Switched from old fixed-function shaders to GLSL 330 with vertex attributes. Each vertex carries position, texture coordinates and color in one interleaved buffer, and tiles are drawn from an index buffer.
+      <figure class="step-shot tall"><img src="../img/csc133-tiles.webp" width="888" height="1200" loading="lazy" alt="Assignment 4: an 11 by 7 grid of randomly colored tiles with even gaps on a blue background."><figcaption>The 11 × 7 tile grid, each tile a random color. Screenshot from my Mac.</figcaption></figure></li>
     <li><strong>Grid data structures.</strong> A 2D integer array that loads from and saves to files, finds neighbors at distance 1, 2 and 3 with wrap-around edges, and shuffles itself with a seeded Fisher-Yates-Knuth shuffle. A "ping-pong" subclass adds a second buffer for the next state.</li>
-    <li><strong>Game of Life.</strong> Applies Conway's rules using that ping-pong array and renders only the live cells each frame.</li>
+    <li><strong>Game of Life.</strong> Applies Conway's rules using that ping-pong array and renders only the live cells each frame. The
+      recording is <a href="#top-gol">at the top of this page</a>.</li>
   </ol>
-  <figure class="shots">
-    <img src="../img/csc133-bunny.webp" width="1200" height="941" loading="lazy" alt="Assignment 1: a low-poly bunny made of colored triangles, centered on a blue background in a window titled CSC 133.">
-    <img src="../img/csc133-tiles.webp" width="888" height="1200" loading="lazy" alt="Assignment 4: an 11 by 7 grid of randomly colored tiles with even gaps on a blue background.">
-    <figcaption>Screenshots from my Mac: the bunny from assignment 1 (left) and the tile grid from assignment 4 (right), each tile a random color.</figcaption>
-  </figure>
   <div class="callout">
     <p>
       <strong>What I built vs. what was provided.</strong> The course provided the Gradle build, the bunny and
