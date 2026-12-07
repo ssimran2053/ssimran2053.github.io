@@ -71,6 +71,11 @@
     <li><strong>Grid data structures.</strong> A 2D integer array that loads from and saves to files, finds neighbors at distance 1, 2 and 3 with wrap-around edges, and shuffles itself with a seeded Fisher-Yates-Knuth shuffle. A "ping-pong" subclass adds a second buffer for the next state.</li>
     <li><strong>Game of Life.</strong> Applies Conway's rules using that ping-pong array and renders only the live cells each frame.</li>
   </ol>
+  <figure class="shots">
+    <img src="../img/csc133-bunny.webp" width="1200" height="941" loading="lazy" alt="Assignment 1: a low-poly bunny made of colored triangles, centered on a blue background in a window titled CSC 133.">
+    <img src="../img/csc133-tiles.webp" width="888" height="1200" loading="lazy" alt="Assignment 4: an 11 by 7 grid of randomly colored tiles with even gaps on a blue background.">
+    <figcaption>Screenshots from my Mac: the bunny from assignment 1 (left) and the tile grid from assignment 4 (right), each tile a random color.</figcaption>
+  </figure>
   <div class="callout">
     <p>
       <strong>What I built vs. what was provided.</strong> The course provided the Gradle build, the bunny and
@@ -206,6 +211,18 @@ setCellValue(row, col, (survives || isBorn) ? ALIVE : DEAD);  <span class="dim">
     The machine never lost and never crashed. Because its moves are fixed (no randomness), this covers every
     game a person could play against it, not a sample.
   </p>
+
+  <p>A slice of the neighbor output on the 5 × 7 test grid. Corner cell [0][0]'s neighbors wrap to the last row and last column:</p>
+<pre><code>N1Neighbors:
+[0][0]: {4, 0}, {0, 6}, {1, 0}, {0, 1},     <span class="dim">// above → row 4, left → col 6</span>
+[2][3]: {1, 3}, {2, 2}, {3, 3}, {2, 4},     <span class="dim">// middle cell: no wrapping</span>
+
+After Fisher-Yates-Knuth randomization with seed: 1728
+  1   1  15  10  14  11   1
+  9  23   1   1  17  16   3
+  5  21   1   1   6  13   1
+  1   8  12   2  22  24  20
+ 19   1   1   4   7   1   1</code></pre>
 
   <h2><span class="num">05</span>Limitations and what I'd improve</h2>
   <ul>

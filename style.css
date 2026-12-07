@@ -499,3 +499,7 @@ canvas.gol { display: block; width: 100%; height: 100%; }
 .thumb:has(.gol-frame) { background: #000; }
 .thumb .gol-frame { inset: 44px 6px 30px; overflow: visible; background: transparent; }
 .thumb .gol-gen { bottom: -25px; right: 8px; background: transparent; }
+figure.shots { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; align-items: start; }
+figure.shots img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); }
+figure.shots figcaption { grid-column: 1 / -1; }
+@media (max-width: 640px) { figure.shots { grid-template-columns: 1fr; } }
