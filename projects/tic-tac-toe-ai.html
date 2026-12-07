@@ -37,7 +37,8 @@
     A console tic-tac-toe game where you play against the machine. It never picks moves at random: every turn
     it works down a fixed list of priorities. To check whether it can be beaten, I wrote a test harness that
     plays every move a person could make at every turn. Across all 457 possible games, the machine never
-    lost. You can try to beat it below.
+    lost. You can try to beat it below, either in the original command-line version or on a clickable board
+    I added later for this portfolio.
   </p>
   <dl class="facts">
     <div><dt>Role</dt><dd>Solo developer</dd></div>
@@ -47,22 +48,41 @@
   </dl>
 
   <section id="play" class="ttt" data-ttt aria-label="Play tic-tac-toe against the machine">
-    <div class="ttt-board" role="grid">
-      <button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button>
-      <button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button>
-      <button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button>
+    <div class="ttt-tabs" role="tablist" aria-label="Choose how to play">
+      <button type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="true">Board</button>
+      <button type="button" role="tab" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">Command line (original)</button>
     </div>
-    <div class="ttt-side">
-      <p class="label">play it</p>
-      <p class="ttt-msg" aria-live="polite">You're X. Pick any square to start.</p>
-      <p class="ttt-log" aria-live="polite"></p>
-      <button class="btn primary ttt-again" type="button" hidden>Play again</button>
-      <p class="ttt-score"></p>
-      <p class="ttt-note">
-        This runs a JavaScript copy of my Java strategy, move for move. I checked it against the Java program on
-        all 457 possible games: same final board and same result every time.
-      </p>
+    <p class="ttt-about">
+      The assignment was a command-line program: you type a row and column and it prints the board. The
+      <b>Command line</b> tab reproduces it exactly, with the same prompts and messages. I added the clickable
+      <b>Board</b> later, for this portfolio. Both run the same strategy.
+    </p>
+
+    <div id="panel-board" role="tabpanel" aria-labelledby="tab-board" class="ttt-panel">
+      <div class="ttt-board" role="grid">
+        <button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button>
+        <button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button>
+        <button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button>
+      </div>
+      <div class="ttt-side">
+        <p class="ttt-msg" aria-live="polite">You're X. Pick any square to start.</p>
+        <p class="ttt-log" aria-live="polite"></p>
+        <button class="btn primary ttt-again" type="button" hidden>Play again</button>
+        <p class="ttt-score"></p>
+        <p class="ttt-note">X is you (P in the original), O is the machine (M).</p>
+      </div>
     </div>
+
+    <div id="panel-cli" role="tabpanel" aria-labelledby="tab-cli" class="ttt-panel cli" hidden>
+      <div class="term" aria-label="Command-line tic-tac-toe"><span class="term-out" aria-live="polite"></span><input class="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a row and column, like 1 1, or q to quit, then press Enter"></div>
+      <p class="ttt-note">Type a row and column like <code>1 1</code> and press Enter, or <code>q</code> to quit. <button class="btn term-rerun" type="button" hidden>Run it again</button></p>
+    </div>
+
+    <p class="ttt-note ttt-check">
+      Both versions are JavaScript copies of my Java code. I checked them against the Java program: the same
+      final board and result on all 457 possible games, and character-for-character identical output on 500
+      random command-line sessions, including bad input and multiple rounds.
+    </p>
   </section>
 
   <h2><span class="num">01</span>Problem and what I built</h2>

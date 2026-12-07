@@ -96,23 +96,82 @@ const TTT = (() => {
     return { ok: true, reply, status: status(b) };
   };
 
-  return { newBoard, playerTurn, status, E, M, P };
+  // Command-line version: same prompts, messages and game loop as the Java console program (DriverTTT).
+  const MSG = {
+    welcome: "Welcome to your unproductive time of the day!\nEnter valid row, column numbers separated by a space!\n\n",
+    prompt: "Enter two numbers (0, 1, or 2) separated by a space, or 'q' to quit: ",
+    invalid: "Invalid input! Try again.\n",
+    notFree: (r, c) => `cell  [${r}, ${c}] is not available!\n`,
+    machine: "Try again - this time machine outsmarted you!\n\n",
+    player: "\nCongratulations you have outsmarted the computer!!\n\n",
+    draw: "That round was a draw; let's play another round!\n\n",
+    cleared: "Board cleared!\n\n",
+    again: "Beginning another round; type \"q\" to quit!\n\n",
+    quit: "Good bye - game over, come again ASAP and waste more time!\n"
+  };
+  const printBoard = b => "\n" + b.map(row => row.map(x => x + " ").join("") + "\n").join("") + "\n";
+  // Same checks as readInputData(): "q" quits; anything but two whole numbers from 0 to 2 is invalid.
+  const parseLine = line => {
+    const tokens = line.trim().split(/\s+/);
+    if (tokens.length === 1 && tokens[0].toLowerCase() === "q") return { quit: true };
+    if (tokens.length !== 2 || !tokens.every(t => /^[+-]?\d+$/.test(t))) return { invalid: true };
+    const [r, c] = tokens.map(Number);
+    if (r < 0 || r >= N || c < 0 || c >= N) return { invalid: true };
+    return { r, c };
+  };
+  const consoleGame = () => {
+    let b = newBoard(), first = true, done = false;
+    return {
+      start: () => MSG.welcome + printBoard(b) + MSG.prompt,
+      get done() { return done; },
+      input(line) {
+        if (done) return "";
+        const mv = parseLine(line);
+        if (mv.quit) { done = true; return MSG.quit; }
+        if (mv.invalid) return MSG.invalid + MSG.prompt;
+        if (b[mv.r][mv.c] !== E) return MSG.notFree(mv.r, mv.c) + MSG.prompt;
+        const res = playerTurn(b, mv.r, mv.c, first);
+        first = false;
+        let out = printBoard(b);
+        if (res.status === "playing") return out + MSG.prompt;
+        out += MSG[res.status] + MSG.cleared + MSG.again;
+        b = newBoard(); first = true;
+        return out + printBoard(b) + MSG.prompt;
+      }
+    };
+  };
+
+  return { newBoard, playerTurn, status, consoleGame, E, M, P };
 })();
 if (typeof module !== "undefined") module.exports = TTT;
 
-/* ---------- Board UI ---------- */
+/* ---------- Board UI (added later for the portfolio) and command-line UI (the original assignment) ---------- */
 (() => {
   if (typeof document === "undefined") return;
   document.querySelectorAll("[data-ttt]").forEach(root => {
+    // Tabs
+    const tabs = [...root.querySelectorAll("[role=tab]")];
+    const panels = tabs.map(t => root.querySelector("#" + t.getAttribute("aria-controls")));
+    const show = i => tabs.forEach((t, k) => {
+      t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; panels[k].hidden = k !== i;
+      if (k === i && panels[k].querySelector(".term-in")) panels[k].querySelector(".term-in").focus({ preventScroll: true });
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => show(i));
+      t.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = (i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length; show(n); tabs[n].focus(); }
+      });
+    });
+
+    // Board
     const cells = [...root.querySelectorAll(".ttt-cell")];
     const msg = root.querySelector(".ttt-msg");
     const log = root.querySelector(".ttt-log");
     const again = root.querySelector(".ttt-again");
-    const score = { you: 0, machine: 0, draw: 0 };
     const scoreEl = root.querySelector(".ttt-score");
+    const score = { you: 0, machine: 0, draw: 0 };
     let board, first, over;
-
-    const paint = (last) => {
+    const paint = last => {
       cells.forEach((el, i) => {
         const v = board[(i / 3) | 0][i % 3];
         el.textContent = v === TTT.P ? "X" : v === TTT.M ? "O" : "";
@@ -120,13 +179,12 @@ if (typeof module !== "undefined") module.exports = TTT;
         el.disabled = over || v !== TTT.E;
         el.setAttribute("aria-label", `row ${(i / 3) | 0}, column ${i % 3}: ${v === TTT.P ? "you" : v === TTT.M ? "machine" : "empty"}`);
       });
-      if (scoreEl) scoreEl.textContent = `you ${score.you} · machine ${score.machine} · draws ${score.draw}`;
+      scoreEl.textContent = `you ${score.you} · machine ${score.machine} · draws ${score.draw}`;
     };
     const reset = () => {
       board = TTT.newBoard(); first = true; over = false;
       msg.textContent = "You're X. Pick any square to start.";
-      if (log) log.textContent = "";
-      again.hidden = true; paint(-1);
+      log.textContent = ""; again.hidden = true; paint(-1);
     };
     cells.forEach((el, i) => el.addEventListener("click", () => {
       if (over) return;
@@ -135,7 +193,7 @@ if (typeof module !== "undefined") module.exports = TTT;
       if (!res.ok) return;
       first = false;
       const lastIdx = res.reply ? res.reply.cell[0] * 3 + res.reply.cell[1] : i;
-      if (log) log.textContent = `you: [${r}, ${c}]` + (res.reply ? `  →  machine: [${res.reply.cell.join(", ")}] to ${res.reply.why}` : "");
+      log.textContent = `you: [${r}, ${c}]` + (res.reply ? `  →  machine: [${res.reply.cell.join(", ")}] to ${res.reply.why}` : "");
       if (res.status === "playing") msg.textContent = "Your move.";
       else {
         over = true; again.hidden = false;
@@ -147,5 +205,25 @@ if (typeof module !== "undefined") module.exports = TTT;
     }));
     again.addEventListener("click", reset);
     reset();
+
+    // Command line
+    const term = root.querySelector(".term");
+    if (term) {
+      const out = term.querySelector(".term-out"), input = term.querySelector(".term-in"), rerun = root.querySelector(".term-rerun");
+      let game;
+      const run = () => { game = TTT.consoleGame(); out.textContent = "$ java pkgDriver.DriverTTT\n" + game.start(); input.hidden = false; rerun.hidden = true; input.value = ""; };
+      const scroll = () => { term.scrollTop = term.scrollHeight; };
+      input.addEventListener("keydown", e => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const line = input.value; input.value = "";
+        out.textContent += line + "\n" + game.input(line);
+        if (game.done) { input.hidden = true; rerun.hidden = false; }
+        scroll();
+      });
+      term.addEventListener("click", () => { if (!input.hidden) input.focus(); });
+      rerun.addEventListener("click", () => { run(); input.focus(); });
+      run();
+    }
   });
 })();
