@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unbeatable Tic-Tac-Toe Player: Case Study | Simranpal Singh</title>
+  <meta name="description" content="Case study: a Java console tic-tac-toe player that follows a fixed move-priority strategy with fork detection, tested against all 457 possible games with zero losses.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+  <script src="../ttt.js" defer></script>
+</head>
+<body class="has-tx">
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="../index.html">simranpal.singh</a>
+      <div class="links">
+        <a href="../index.html#graphics">projects</a>
+        <a href="https://github.com/ssimran2053">github</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumb"><a href="../index.html#graphics">← Projects</a> / Unbeatable Tic-Tac-Toe Player</p>
+  <p class="eyebrow">Case study · Object-Oriented Computer Graphics · Assignment 3</p>
+  <h1>Unbeatable Tic-Tac-Toe Player</h1>
+  <ul class="tags">
+    <li>Java</li><li>Game strategy</li><li>Fork detection</li><li>Input validation</li><li>Exhaustive testing</li>
+  </ul>
+  <p class="lead">
+    A console tic-tac-toe game where you play against the machine. It never picks moves at random: every turn
+    it works down a fixed list of priorities. To check whether it can be beaten, I wrote a test harness that
+    plays every move a person could make at every turn. Across all 457 possible games, the machine never
+    lost. You can try to beat it below.
+  </p>
+  <dl class="facts">
+    <div><dt>Role</dt><dd>Solo developer</dd></div>
+    <div><dt>Course</dt><dd>CSC 133, Object-Oriented Computer Graphics Programming</dd></div>
+    <div><dt>Term</dt><dd>Fall 2026 (October)</dd></div>
+    <div><dt>Source</dt><dd>Private repository (graded coursework)</dd></div>
+  </dl>
+
+  <section id="play" class="ttt" data-ttt aria-label="Play tic-tac-toe against the machine">
+    <div class="ttt-board" role="grid">
+      <button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button>
+      <button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button>
+      <button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button><button class="ttt-cell" type="button"></button>
+    </div>
+    <div class="ttt-side">
+      <p class="label">play it</p>
+      <p class="ttt-msg" aria-live="polite">You're X. Pick any square to start.</p>
+      <p class="ttt-log" aria-live="polite"></p>
+      <button class="btn primary ttt-again" type="button" hidden>Play again</button>
+      <p class="ttt-score"></p>
+      <p class="ttt-note">
+        This runs a JavaScript copy of my Java strategy, move for move. I checked it against the Java program on
+        all 457 possible games: same final board and same result every time.
+      </p>
+    </div>
+  </section>
+
+  <h2><span class="num">01</span>Problem and what I built</h2>
+  <p>
+    You move first by typing a row and column (<code>0</code> to <code>2</code>), or <code>q</code> to quit.
+    After each of your moves the machine answers, the board is printed, and the game checks for a win or a
+    draw. When a round ends it clears the board and starts another until you quit.
+  </p>
+  <div class="callout">
+    <p>
+      <strong>What I built vs. what was provided.</strong> This was assignment 3 of the CSC 133 project. The
+      course provided the driver program, the message text and a UML design for the three classes. I wrote
+      the classes behind it: <code>SSMachinePlayer</code> (game flow and strategy), <code>SSTTTBoard</code>
+      (the board) and <code>SSIOManager</code> (reading and checking input, printing).
+    </p>
+  </div>
+
+  <h2><span class="num">02</span>A real game</h2>
+  <p>
+    This is my program's actual output for a game where the player tries the classic trap: two opposite
+    corners, which would set up two winning threats at once.
+  </p>
+<pre><code>P - -     <span class="dim">you take a corner; machine takes the center</span>
+- M -
+- - -
+
+P M -     <span class="dim">you take the opposite corner (a fork threat);</span>
+- M -     <span class="dim">machine takes a side, forcing you to block</span>
+- - P
+
+P M -     <span class="dim">you block at [2, 1]; machine blocks your row</span>
+- M -
+M P P
+
+P M M     <span class="dim">you take [1, 0]; machine completes the diagonal</span>
+P M -
+M P P
+
+Try again - this time machine outsmarted you!</code></pre>
+
+  <h2><span class="num">03</span>Design decisions and tradeoffs</h2>
+  <h3>One priority list instead of searching every future move</h3>
+  <p>
+    Each turn the machine tries these moves in order and makes the first one that applies. Its first reply is
+    fixed: the center, or a corner if you took the center.
+  </p>
+<pre><code>private boolean midGamePlay() {
+    return playToWin() || preventWin() || blockFork() || createFork()
+            || takeCenter() || takeAnySide() || takeOtherCorner();
+}</code></pre>
+  <p>
+    Each step returns <code>true</code> only if it placed a mark, so <code>||</code> stops at the first move
+    that works. The tradeoff: a minimax search would prove perfect play without hand-written rules, but this
+    list is short, easy to read, and on a 3 × 3 board it's enough. The exhaustive test below confirms it.
+  </p>
+
+  <h3>Spotting a fork without placing a mark</h3>
+  <p>
+    A fork is a move that creates two threats at once (two lines that each need one more mark), so the
+    opponent can only block one. The board class has no way to remove a mark, so the check can't place a mark,
+    test it, and undo. Instead it counts lines through the empty cell that already hold exactly one of the
+    player's marks and two empty cells. The diagonals only count when the cell is on them. Two or more such
+    lines means the cell is a fork.
+  </p>
+
+  <h3>When the opponent has two forks</h3>
+  <p>
+    If the opponent has one fork cell, the machine just takes it. If they have two, it can't block both, so it
+    makes a threat of its own instead: on a side cell if it holds the center, otherwise in a corner. The
+    opponent then has to block that threat, which uses up their move. That's what happens in the game above.
+  </p>
+
+  <h3>Input that can't break the game</h3>
+  <p>
+    Every line of input is checked before it reaches the board: anything that isn't two whole numbers from 0
+    to 2, or <code>q</code>, is rejected, and a taken cell asks again without skipping your turn. The game
+    uses <code>-6</code> internally as its "quit" signal, so the range check also means typing
+    <code>-6 -6</code> can't quit the game by accident.
+  </p>
+<pre><code>Enter two numbers (0, 1, or 2) ... : -6 -6
+Invalid input! Try again.
+Enter two numbers (0, 1, or 2) ... : hello
+Invalid input! Try again.
+Enter two numbers (0, 1, or 2) ... : 5 5
+Invalid input! Try again.
+Enter two numbers (0, 1, or 2) ... : 1 1      <span class="dim">machine replies in a corner</span>
+Enter two numbers (0, 1, or 2) ... : 1 1
+cell  [1, 1] is not available!</code></pre>
+
+  <h2><span class="num">04</span>Verification: every possible game</h2>
+  <p>
+    The machine's moves are fixed, so the only thing that changes between games is what the player types.
+    That makes the full game tree small enough to test completely. My harness starts a new game, feeds it a
+    sequence of moves, reads the printed board to find the empty cells, and then branches on every one of
+    them, until each line of play ends in a win or a draw.
+  </p>
+<pre><code>games=457  machineWins=328  draws=129  playerWins=0  errors=0</code></pre>
+  <p>
+    The machine never lost and never crashed. Because the search covers every move at every turn, this isn't
+    a sample: no sequence of moves beats it.
+  </p>
+  <p>
+    Building the harness surfaced one quirk: the input reader keeps a single <code>Scanner</code> for the
+    whole program, so each simulated game has to reset it before feeding new moves. That's fine for a
+    person at a keyboard, but it's worth knowing for testing.
+  </p>
+
+  <h2><span class="num">05</span>Limitations and what I'd improve</h2>
+  <ul>
+    <li><strong>Predictable.</strong> The same moves always get the same replies. Choosing randomly among equally good moves would keep it unbeatable but less repetitive.</li>
+    <li><strong>Rules don't scale.</strong> The priority list is written for 3 × 3. A larger board or longer lines would need a search such as minimax with alpha-beta pruning.</li>
+    <li><strong>The machine never moves first.</strong> Letting it open would need its own opening rules, and the exhaustive test would need to cover that too.</li>
+    <li><strong>Hard to test without hacks.</strong> Passing the input source into the game, instead of a shared <code>Scanner</code>, would make it testable without reaching into private state.</li>
+  </ul>
+
+  <h2 id="source"><span class="num">06</span>About the source</h2>
+  <p>
+    This is graded coursework, so the repository is private. I'm happy to walk through the code in an
+    interview or share access on request: <a href="mailto:ssimran2053@gmail.com">ssimran2053@gmail.com</a>.
+  </p>
+
+  <nav class="pager" aria-label="More projects">
+    <a class="prev" href="opengl-game-of-life.html"><small>← Previous</small>Java OpenGL Renderer and Game of Life</a>
+    <a class="next" href="model-access-gateway.html"><small>Next · back to the start →</small>Model Access Gateway</a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    Simranpal Singh · <a href="../index.html">Portfolio home</a> · <a href="https://github.com/ssimran2053">GitHub</a>
+    <div class="eof">FIN → ACK · connection closed gracefully</div>
+  </div>
+</footer>
+<div class="txbar" aria-hidden="true"><span>reading</span><span class="rail"><span id="tx-fill"></span></span><span id="tx-label">TX 00%</span></div>
+</body>
+</html>

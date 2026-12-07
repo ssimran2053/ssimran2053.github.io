@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Java OpenGL Renderer and Game of Life: Case Study | Simranpal Singh</title>
-  <meta name="description" content="Case study: a Java and OpenGL (LWJGL) graphics project built over six assignments in CSC 133, ending with Conway's Game of Life drawn as tiles, plus a tic-tac-toe player that never lost in 457 tested games.">
+  <meta name="description" content="Case study: a Java and OpenGL (LWJGL) graphics project built over six assignments in CSC 133, ending with Conway's Game of Life drawn as colored tiles.">
   <meta name="theme-color" content="#0a0e13">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,8 +35,8 @@
   <p class="lead">
     Over one semester I grew a single Java project, one assignment at a time, from drawing a bunny out of
     triangles in a data file into a small OpenGL tile engine. The last assignment runs Conway's Game of Life on
-    a 16 × 16 grid and draws each live cell as a colored tile. Along the way the same project also got a
-    tic-tac-toe player that I tested against every possible game.
+    a 16 × 16 grid and draws each live cell as a colored tile. (Assignment 3, a tic-tac-toe player, has
+    <a href="tic-tac-toe-ai.html">its own page</a> where you can play it.)
   </p>
   <dl class="facts">
     <div><dt>Role</dt><dd>Solo developer</dd></div>
@@ -66,7 +66,7 @@
   <ol class="steps">
     <li><strong>Bunny from a data file.</strong> Read comma- and whitespace-separated triangle data, expand it into per-vertex positions and colors, and fit an orthographic projection around the model so it's centered.</li>
     <li><strong>Window manager.</strong> Moved all GLFW window setup into <code>SSWindowManager</code>, a single shared instance that owns the window, makes its OpenGL context current, and handles resizing.</li>
-    <li><strong>Tic-tac-toe player.</strong> A console game where the machine plays against you with a fixed strategy (details below).</li>
+    <li><strong>Tic-tac-toe player.</strong> A console game against the machine. It has <a href="tic-tac-toe-ai.html">its own page</a>, where you can play it.</li>
     <li><strong>Tile grid with modern shaders.</strong> Switched from old fixed-function shaders to GLSL 330 with vertex attributes. Each vertex carries position, texture coordinates and color in one interleaved buffer, and tiles are drawn from an index buffer.</li>
     <li><strong>Grid data structures.</strong> A 2D integer array that loads from and saves to files, finds neighbors at distance 1, 2 and 3 with wrap-around edges, and shuffles itself with a seeded Fisher-Yates-Knuth shuffle. A "ping-pong" subclass adds a second buffer for the next state.</li>
     <li><strong>Game of Life.</strong> Applies Conway's rules using that ping-pong array and renders only the live cells each frame.</li>
@@ -174,18 +174,6 @@ setCellValue(row, col, (survives || isBorn) ? ALIVE : DEAD);  <span class="dim">
     while the projection stays in window units.
   </p>
 
-  <h3>A tic-tac-toe player that always plays in priority order</h3>
-  <p>
-    On each turn the machine tries these moves in order and takes the first that applies: win now, block your
-    win, block a fork you could make, make its own fork, take the center, take a side, take a corner. A
-    "fork" is a move that creates two threats at once, which can't both be blocked. Its first reply is fixed:
-    the center, or a corner if you took the center.
-  </p>
-<pre><code>private boolean midGamePlay() {
-    return playToWin() || preventWin() || blockFork() || createFork()
-            || takeCenter() || takeAnySide() || takeOtherCorner();
-}</code></pre>
-
   <h2><span class="num">04</span>Verification</h2>
   <p>
     The graphics need a display, so I checked those by running them on my Mac and comparing with the
@@ -201,16 +189,7 @@ setCellValue(row, col, (survives || isBorn) ? ALIVE : DEAD);  <span class="dim">
       <strong>Game of Life.</strong> From <code>gol_input_1.txt</code>, 102 cells are alive at generation 0. The
       population falls and stabilizes at 6 cells in a beehive pattern by generation 46, and stays there.
     </li>
-    <li>
-      <strong>Tic-tac-toe, every possible game.</strong> I wrote a test harness that plays every move you could
-      make at every turn, against the machine's replies. That's 457 distinct complete games.
-    </li>
   </ul>
-<pre><code>games=457  machineWins=328  draws=129  playerWins=0  errors=0</code></pre>
-  <p>
-    The machine never lost and never crashed. Because its moves are fixed (no randomness), this covers every
-    game a person could play against it, not a sample.
-  </p>
 
   <p>A slice of the neighbor output on the 5 × 7 test grid. Corner cell [0][0]'s neighbors wrap to the last row and last column:</p>
 <pre><code>N1Neighbors:
@@ -229,7 +208,6 @@ After Fisher-Yates-Knuth randomization with seed: 1728
     <li><strong>Mac setup is fragile.</strong> macOS runs OpenGL on top of Metal, needs a special startup flag, and rejected float literals like <code>1.0f</code> in my early shaders. Moving to a newer API would avoid this, but the course is built on OpenGL.</li>
     <li><strong>No automated graphics tests.</strong> I checked the windows by eye. Rendering one frame to an off-screen buffer and comparing pixels would catch regressions automatically.</li>
     <li><strong>Rebuilding every index each frame.</strong> Fine at 16 × 16, but a much larger grid would want an instanced draw or a shader that reads the cell states from a texture.</li>
-    <li><strong>Fixed tic-tac-toe strategy.</strong> It's unbeatable, but predictable. A minimax search would prove optimal play without hand-written rules.</li>
   </ul>
 
   <h2 id="source"><span class="num">06</span>About the source</h2>
@@ -241,7 +219,7 @@ After Fisher-Yates-Knuth randomization with seed: 1728
 
   <nav class="pager" aria-label="More projects">
     <a class="prev" href="prodigy-connect.html"><small>← Previous</small>Prodigy Connect</a>
-    <a class="next" href="model-access-gateway.html"><small>Next · back to the start →</small>Model Access Gateway</a>
+    <a class="next" href="tic-tac-toe-ai.html"><small>Next →</small>Unbeatable Tic-Tac-Toe Player</a>
   </nav>
 </main>
 

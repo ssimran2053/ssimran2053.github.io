@@ -39,7 +39,7 @@
     <p class="hello">&gt; hello, world<span class="caret" aria-hidden="true"></span></p>
     <h1 class="display">Simranpal<br>Singh.</h1>
     <p class="hero-role">Projects I've built:
-      <span class="typed" data-type='["a rate-limiting API gateway.","a reliable file sender over UDP.","a link-state routing controller.","an API security policy engine.","Prodigy Connect, a team web app.","ShiftReady, a health-tech prototype.","Game of Life in Java and OpenGL."]'>a rate-limiting API gateway.</span></p>
+      <span class="typed" data-type='["a rate-limiting API gateway.","a reliable file sender over UDP.","a link-state routing controller.","an API security policy engine.","Prodigy Connect, a team web app.","ShiftReady, a health-tech prototype.","Game of Life in Java and OpenGL.","an unbeatable tic-tac-toe player."]'>a rate-limiting API gateway.</span></p>
     <p class="lead">
       I'm a computer science student at Sacramento State. This semester I built four systems in my
       Computer Networks course: a rate-limiting API gateway, a reliable file sender over UDP, a link-state
@@ -344,7 +344,7 @@
 
   <section id="graphics">
     <h2 class="big-h reveal"><span class="num">03</span>Graphics &amp; Games</h2>
-    <p class="sub-h reveal">A semester-long Java and OpenGL project from Object-Oriented Computer Graphics (CSC 133, Fall 2026). The code is in a private repo because it's graded coursework, so the write-up explains how it works instead.</p>
+    <p class="sub-h reveal">Two projects from Object-Oriented Computer Graphics (CSC 133, Fall 2026). The code is in a private repo because it's graded coursework, so the write-ups explain how each one works, and the tic-tac-toe player is playable here.</p>
     <div class="grid">
       <article class="pcard spot reveal">
         <div class="thumb">
@@ -360,16 +360,53 @@
           <ul class="chips"><li>Java</li><li>OpenGL (LWJGL)</li><li>GLSL</li><li>GLFW</li><li>Gradle</li></ul>
           <ul class="stats">
             <li>6 assignments, one codebase</li>
-            <li>0 losses in 457 tic-tac-toe games</li>
+            <li>settles to a beehive at gen 46</li>
             <li>103 commits</li>
           </ul>
           <p>
             Built up over six assignments: a model drawn from triangle data, a window manager, a tile grid with
             GLSL shaders and index buffers, wrap-around grid arrays, and finally Conway's Game of Life drawn as
-            colored tiles. It also includes a tic-tac-toe player that I tested against every possible game.
+            colored tiles.
           </p>
           <p class="links">
             <a href="projects/opengl-game-of-life.html">Read the case study →</a>
+          </p>
+        </div>
+      </article>
+
+      <article class="pcard spot reveal">
+        <div class="thumb">
+          <span class="badge right">PLAYABLE</span>
+          <svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animation of a real game: X takes two opposite corners to set up a fork; the machine (O) answers on a side, blocks, and wins on the diagonal.">
+            <style>
+              .tg path{stroke:#2b3d51;stroke-width:3;stroke-linecap:round}
+              .tx path{stroke:#6cb6ff;stroke-width:6;stroke-linecap:round;fill:none}
+              .to circle{stroke:#ffb547;stroke-width:6;fill:none}
+              .tw path{stroke:#ffb547;stroke-width:4;stroke-linecap:round;opacity:.8}
+              .tl{font:10px 'JetBrains Mono',monospace;fill:#5d6b79}
+              @media (prefers-reduced-motion: reduce){.tx,.to,.tw{opacity:1} .tx animate,.to animate,.tw animate{display:none}}
+            </style>
+            <g class="tg"><path d="M205 38V232M143 100H337"/><path d="M275 38V232M143 170H337"/></g>
+            <g class="tx" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.056;0.066;0.97;1" dur="9.0s" repeatCount="indefinite"/><path d="M153 48.0L187 82.0M187 48.0L153 82.0"/></g><g class="to" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.133;0.143;0.97;1" dur="9.0s" repeatCount="indefinite"/><circle cx="240" cy="135.0" r="19"/></g><g class="tx" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.222;0.232;0.97;1" dur="9.0s" repeatCount="indefinite"/><path d="M293 188.0L327 222.0M327 188.0L293 222.0"/></g><g class="to" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.300;0.310;0.97;1" dur="9.0s" repeatCount="indefinite"/><circle cx="240" cy="65.0" r="19"/></g><g class="tx" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.389;0.399;0.97;1" dur="9.0s" repeatCount="indefinite"/><path d="M223 188.0L257 222.0M257 188.0L223 222.0"/></g><g class="to" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.467;0.477;0.97;1" dur="9.0s" repeatCount="indefinite"/><circle cx="170" cy="205.0" r="19"/></g><g class="tx" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.556;0.566;0.97;1" dur="9.0s" repeatCount="indefinite"/><path d="M153 118.0L187 152.0M187 118.0L153 152.0"/></g><g class="to" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.633;0.643;0.97;1" dur="9.0s" repeatCount="indefinite"/><circle cx="310" cy="65.0" r="19"/></g><g class="tw" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.700;0.710;0.97;1" dur="9.0s" repeatCount="indefinite"/><path d="M332 43.0L148 227.0"/></g>
+            <text class="tl" x="14" y="258">457 possible games · machine lost 0</text>
+          </svg>
+        </div>
+        <div class="pbody">
+          <h3><a href="projects/tic-tac-toe-ai.html">Unbeatable Tic-Tac-Toe Player</a></h3>
+          <p class="who">Solo · CSC 133 · Fall 2026</p>
+          <ul class="chips"><li>Java</li><li>Game strategy</li><li>Fork detection</li><li>Exhaustive testing</li></ul>
+          <ul class="stats">
+            <li>0 losses in 457 games</li>
+            <li>every possible game tested</li>
+          </ul>
+          <p>
+            A console tic-tac-toe player that picks each move from a fixed priority list: win, block, stop a fork,
+            make a fork, then center, side, corner. I tested it against every move a person could make and it never
+            lost. You can play it right on the project page.
+          </p>
+          <p class="links">
+            <a href="projects/tic-tac-toe-ai.html#play">Play it →</a>
+            <a href="projects/tic-tac-toe-ai.html">Read the case study →</a>
           </p>
         </div>
       </article>
