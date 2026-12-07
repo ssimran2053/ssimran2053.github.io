@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simranpal Singh | Computer Science Student Portfolio</title>
+  <meta name="claude:search" content="A dark, terminal-styled personal portfolio website for a computer science student, with an animated network-mesh hero and a grid of project cards with animated diagrams. Visitors read case studies of four networking course projects (an API gateway, a reliable UDP sender, a routing controller, an API security policy engine) and links to other work and contact details. Also known as a developer portfolio or engineering portfolio.">
+  <meta name="description" content="Simranpal Singh, Computer Science student at Sacramento State (B.S. expected Dec 2027). Projects: a model access gateway, a reliable UDP file sender, a link-state routing controller, an edge API security policy engine, Prodigy Connect, and ShiftReady.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body class="has-tx">
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="index.html">simranpal.singh</a>
+      <div class="links">
+        <a href="#projects">systems</a>
+        <a href="#web">web apps</a>
+        <a href="#about">about</a>
+        <a href="#skills">skills</a>
+        <a href="#contact">contact</a>
+        <a href="https://github.com/ssimran2053">github</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<section class="hero-full">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="floor" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <span class="pill">Computer Science student · Sacramento State · B.S. expected Dec 2027</span>
+    <p class="hello">&gt; hello, world<span class="caret" aria-hidden="true"></span></p>
+    <h1 class="display">Simranpal<br>Singh.</h1>
+    <p class="hero-role">Projects I've built:
+      <span class="typed" data-type='["a rate-limiting API gateway.","a reliable file sender over UDP.","a link-state routing controller.","an API security policy engine.","Prodigy Connect, a team web app.","ShiftReady, a health-tech prototype."]'>a rate-limiting API gateway.</span></p>
+    <p class="lead">
+      I'm a computer science student at Sacramento State. This semester I built four systems in my
+      Computer Networks course: a rate-limiting API gateway, a reliable file sender over UDP, a link-state
+      routing controller, and an API security policy engine. Each has a full write-up covering what I built,
+      how I tested it, and what I'd improve. I've also worked on Prodigy Connect, a team web app from my
+      Software Engineering course, and ShiftReady, a prototype built for a health innovation challenge.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#projects">View projects →</a>
+      <a class="btn" href="https://github.com/ssimran2053"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.7 16.3 4.4 12l4.3-4.3-1.4-1.4L1.6 12l5.7 5.7zm6.6 0 4.3-4.3-4.3-4.3 1.4-1.4 5.7 5.7-5.7 5.7z"/></svg>GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/in/simranpal-singh-aa9646219/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V5a2 2 0 0 1 2-2zm0 3h4V5h-4zM4 8v4h16V8zm0 6v5h16v-5h-6v1h-4v-1z"/></svg>LinkedIn</a>
+      <a class="btn" href="mailto:ssimran2053@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2.3V17h16V7.3l-8 5.3zM5.4 7 12 11.4 18.6 7z"/></svg>ssimran2053@gmail.com</a>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#projects">SCROLL</a>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>Java <b>/</b> HTTP/1.1 <b>/</b> Redis RESP2 <b>/</b> UDP <b>/</b> Sliding window <b>/</b> Dijkstra <b>/</b> Token bucket <b>/</b> BOLA checks <b>/</b> React <b>/</b> Next.js <b>/</b> Node.js <b>/</b> MongoDB <b>/</b> Git <b>/</b></span>
+    <span>Java <b>/</b> HTTP/1.1 <b>/</b> Redis RESP2 <b>/</b> UDP <b>/</b> Sliding window <b>/</b> Dijkstra <b>/</b> Token bucket <b>/</b> BOLA checks <b>/</b> React <b>/</b> Next.js <b>/</b> Node.js <b>/</b> MongoDB <b>/</b> Git <b>/</b></span>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tiles reveal" aria-label="Highlights from my test results">
+    <div class="tile"><b>4</b><span>networking systems built solo, Fall 2026</span></div>
+    <div class="tile"><b>4</b><span>wire protocols written by hand: HTTP/1.1, RFC 868, WHOIS, RESP2</span></div>
+    <div class="tile"><b>17/17</b><span>routing controller tests passing</span></div>
+    <div class="tile"><b>3 of 20</b><span>allowed in a concurrent burst: the rate limit held exactly</span></div>
+  </div>
+
+  <section id="projects">
+    <h2 class="big-h reveal"><span class="num">01</span>Systems &amp; Networking</h2>
+    <p class="sub-h reveal">Four systems I built in Computer Networks (CSC 138, Fall 2026), in the order I built them. Each has a full write-up: how it works, how I tested it, and what broke.</p>
+
+    <div class="grid">
+      <article class="pcard spot reveal">
+        <div class="thumb">
+          <span class="badge">CASE STUDY · P1</span>
+          <svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animation: a request reaches the gateway, which queries Time, then WHOIS and Redis in parallel, then forwards allowed requests to the fLLM.">
+            <style>
+              .gb{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}.gh{fill:#0f2233;stroke:#6cb6ff;stroke-width:1.5}
+              .gt{font:600 11px 'JetBrains Mono',monospace;fill:#e6edf3;letter-spacing:.05em}.gs{font:10px 'JetBrains Mono',monospace;fill:#5d6b79}
+              .gl{stroke:#22374d;stroke-width:1.5}
+              @media (prefers-reduced-motion: reduce){.ganim{display:none}}
+            </style>
+            <rect class="gb" x="14" y="110" width="74" height="50" rx="8"/><text class="gt" x="51" y="139" text-anchor="middle">CLIENT</text>
+            <rect class="gh" x="150" y="95" width="110" height="80" rx="10"/><text class="gt" x="205" y="132" text-anchor="middle">GATEWAY</text><text class="gs" x="205" y="149" text-anchor="middle">3 or 10 / min</text>
+            <rect class="gb" x="330" y="22" width="130" height="40" rx="8"/><text class="gt" x="345" y="47">TIME</text><text class="gs" x="395" y="47">RFC 868</text>
+            <rect class="gb" x="330" y="82" width="130" height="40" rx="8"/><text class="gt" x="345" y="107">WHOIS</text><text class="gs" x="400" y="107">→ tier</text>
+            <rect class="gb" x="330" y="142" width="130" height="40" rx="8"/><text class="gt" x="345" y="167">REDIS</text><text class="gs" x="400" y="167">INCR</text>
+            <rect class="gb" x="330" y="202" width="130" height="40" rx="8"/><text class="gt" x="345" y="227">fLLM</text><text class="gs" x="390" y="227">HTTP+JSON</text>
+            <line class="gl" x1="88" y1="135" x2="150" y2="135"/>
+            <path class="gl" d="M260 115 L330 42" fill="none"/><path class="gl" d="M260 125 L330 102" fill="none"/>
+            <path class="gl" d="M260 145 L330 162" fill="none"/><path class="gl" d="M260 158 L330 222" fill="none"/>
+            <g class="ganim">
+              <circle r="5" fill="#ffb547"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.15;1" path="M88 135 L150 135"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.15;0.16;1" dur="4s" repeatCount="indefinite"/></circle>
+              <circle r="5" fill="#6cb6ff" opacity="0"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.17;0.32;1" path="M260 115 L330 42"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.17;0.18;0.32;0.33;1" dur="4s" repeatCount="indefinite"/></circle>
+              <circle r="5" fill="#6cb6ff" opacity="0"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.36;0.52;1" path="M260 125 L330 102"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.36;0.37;0.52;0.53;1" dur="4s" repeatCount="indefinite"/></circle>
+              <circle r="5" fill="#6cb6ff" opacity="0"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.36;0.52;1" path="M260 145 L330 162"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.36;0.37;0.52;0.53;1" dur="4s" repeatCount="indefinite"/></circle>
+              <circle r="5" fill="#3ddc97" opacity="0"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.6;0.78;1" path="M260 158 L330 222"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6;0.61;0.78;0.8;1" dur="4s" repeatCount="indefinite"/></circle>
+              <text class="gs" x="160" y="200" fill="#ffb547">WHOIS ∥ Redis</text>
+            </g>
+            <text class="gs" x="14" y="258">20 concurrent requests, default tier → exactly 3 × 200</text>
+          </svg>
+        </div>
+        <div class="pbody">
+          <h3><a href="projects/model-access-gateway.html">Model Access Gateway</a></h3>
+          <p class="who">Solo · CSC 138 · Fall 2026</p>
+          <ul class="chips"><li>Java 21</li><li>HTTP/1.1</li><li>RFC 868</li><li>WHOIS</li><li>Redis RESP2</li><li>Virtual threads</li></ul>
+          <ul class="stats">
+            <li>3 / 20 allowed under burst</li>
+            <li>4 wire protocols by hand</li>
+            <li>clean 502 on backend failure</li>
+          </ul>
+          <p>
+            An HTTP gateway that rate-limits callers by account tier before forwarding to a model service. I wrote the
+            HTTP parser and response framing plus clients for RFC 868 Time, WHOIS and Redis RESP2, and I query WHOIS and
+            Redis in parallel. Redis's atomic INCR keeps the limit exact even under a burst of simultaneous requests.
+          </p>
+          <p class="links">
+            <a href="projects/model-access-gateway.html">Read the case study →</a>
+            <a href="https://github.com/ssimran2053/model-access-gateway">Source ↗</a>
+          </p>
+        </div>
+      </article>
+
+      <article class="pcard spot reveal">
+        <div class="thumb">
+          <span class="badge">CASE STUDY · P2</span>
+          <svg viewBox="0 -12 480 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animation: segments travel from sender through a lossy proxy to a receiver; segment 6 is dropped and retransmitted while cumulative ACKs flow back.">
+            <style>
+              .node{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}
+              .px{fill:#10161e;stroke:#ff6b6b;stroke-width:1.5;stroke-dasharray:5 4}
+              .lbl{font:600 11px 'JetBrains Mono',monospace;fill:#e6edf3;letter-spacing:.06em}
+              .sub{font:10px 'JetBrains Mono',monospace;fill:#5d6b79}
+              .pl{font:600 10px 'JetBrains Mono',monospace;fill:#1a1200}
+              .al{font:600 9px 'JetBrains Mono',monospace;fill:#062016}
+              .static{display:none}
+              @media (prefers-reduced-motion: reduce){.anim{display:none}.static{display:inline}}
+            </style>
+            <line x1="100" y1="95" x2="380" y2="95" stroke="#22374d" stroke-width="1.5"/>
+            <line x1="100" y1="155" x2="380" y2="155" stroke="#22374d" stroke-width="1.5"/>
+            <rect class="node" x="10" y="55" width="90" height="130" rx="10"/>
+            <text class="lbl" x="55" y="118" text-anchor="middle">SENDER</text>
+            <text class="sub" x="55" y="134" text-anchor="middle">cwnd · RTO</text>
+            <rect class="px" x="200" y="40" width="80" height="160" rx="10"/>
+            <text class="lbl" x="240" y="122" text-anchor="middle" fill="#ff6b6b">PROXY</text>
+            <text class="sub" x="240" y="136" text-anchor="middle">loss·jitter</text>
+            <text class="sub" x="240" y="30" text-anchor="middle">DATA →</text>
+            <text class="sub" x="240" y="220" text-anchor="middle">← cumulative ACKs</text>
+            <rect class="node" x="380" y="55" width="90" height="130" rx="10"/>
+            <text class="lbl" x="425" y="118" text-anchor="middle">RECEIVER</text>
+            <text class="sub" x="425" y="134" text-anchor="middle">in-order</text>
+            <g class="anim">
+              <g class="pkt d1"><rect x="100" y="86" width="28" height="18" rx="4" fill="#ffb547"/><text class="pl" x="114" y="99" text-anchor="middle">4</text></g>
+              <g class="pkt d2"><rect x="100" y="86" width="28" height="18" rx="4" fill="#ffb547"/><text class="pl" x="114" y="99" text-anchor="middle">5</text></g>
+              <g class="pkt lost"><rect x="100" y="86" width="28" height="18" rx="4" fill="#ffb547"/><text class="pl" x="114" y="99" text-anchor="middle">6</text></g>
+              <g class="pkt d4"><rect x="100" y="86" width="28" height="18" rx="4" fill="#ffb547"/><text class="pl" x="114" y="99" text-anchor="middle">7</text></g>
+              <g class="pkt resend"><rect x="100" y="86" width="28" height="18" rx="4" fill="#ffb547" stroke="#fff" stroke-width="1"/><text class="pl" x="114" y="99" text-anchor="middle">6′</text></g>
+              <g class="ack d1"><rect x="346" y="146" width="34" height="18" rx="4" fill="#3ddc97"/><text class="al" x="363" y="159" text-anchor="middle">A4</text></g>
+              <g class="ack d2"><rect x="346" y="146" width="34" height="18" rx="4" fill="#3ddc97"/><text class="al" x="363" y="159" text-anchor="middle">A5</text></g>
+              <g class="ack d3"><rect x="346" y="146" width="34" height="18" rx="4" fill="#3ddc97" opacity=".6"/><text class="al" x="363" y="159" text-anchor="middle">A5</text></g>
+              <g class="ack d4"><rect x="346" y="146" width="34" height="18" rx="4" fill="#3ddc97"/><text class="al" x="363" y="159" text-anchor="middle">A6</text></g>
+            </g>
+            <g class="static">
+              <rect x="130" y="86" width="28" height="18" rx="4" fill="#ffb547"/><text class="pl" x="144" y="99" text-anchor="middle">7</text>
+              <rect x="300" y="86" width="28" height="18" rx="4" fill="#ffb547"/><text class="pl" x="314" y="99" text-anchor="middle">5</text>
+              <rect x="226" y="150" width="28" height="18" rx="4" fill="#ff6b6b"/><text class="pl" x="240" y="163" text-anchor="middle">6</text>
+            </g>
+          </svg>
+        </div>
+        <div class="pbody">
+          <h3><a href="projects/reliable-udp.html">Reliable File Transfer over UDP</a></h3>
+          <p class="who">Solo · CSC 138 · Fall 2026</p>
+          <ul class="chips"><li>Java 21</li><li>UDP</li><li>Sliding window</li><li>Jacobson/Karels</li><li>Karn</li><li>Reno-style CC</li></ul>
+          <ul class="stats">
+            <li>every run byte-exact</li>
+            <li>0 retransmits @ 20% ACK loss</li>
+            <li>−28% time, window 8 → 32</li>
+          </ul>
+          <p>
+            A sender that delivers files byte-for-byte through a proxy that drops, delays and reorders packets.
+            I implemented the protocol logic: cumulative-ACK classification, adaptive timeouts with exponential
+            backoff, Karn's rule, slow start and AIMD, and fast retransmit with a once-per-hole guard. The case
+            study also explains why 10 ms of jitter cost more than 10% packet loss.
+          </p>
+          <p class="links">
+            <a href="projects/reliable-udp.html">Read the case study →</a>
+            <a href="https://github.com/ssimran2053/reliable-udp-sender">Source ↗</a>
+          </p>
+        </div>
+      </article>
+
+      <article class="pcard spot reveal">
+        <div class="thumb">
+          <span class="badge">CASE STUDY · P3</span>
+          <svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animation: five routers; the R4-R5 link fails and the shortest path from R1 to R5 reroutes from R1-R4-R5 (cost 20) to R1-R2-R3-R5 (cost 35).">
+            <line class="rt-link" x1="70" y1="140" x2="190" y2="65"/>
+            <line class="rt-link" x1="70" y1="140" x2="200" y2="215"/>
+            <line class="rt-link" x1="190" y1="65" x2="330" y2="65"/>
+            <line class="rt-link" x1="330" y1="65" x2="410" y2="150"/>
+            <line class="rt-fail" x1="200" y1="215" x2="410" y2="150"/>
+            <polyline class="rt-p1" points="70,140 200,215 410,150"/>
+            <polyline class="rt-p2" points="70,140 190,65 330,65 410,150" stroke-dasharray="400"/>
+            <text class="rt-cost" x="118" y="92">10</text>
+            <text class="rt-cost" x="122" y="196">5</text>
+            <text class="rt-cost" x="255" y="55">20</text>
+            <text class="rt-cost" x="380" y="100">5</text>
+            <text class="rt-cost" x="300" y="200">15</text>
+            <g>
+              <circle class="rt-node" cx="70" cy="140" r="20"/><text class="rt-txt" x="70" y="145" text-anchor="middle">R1</text>
+              <circle class="rt-node" cx="190" cy="65" r="20"/><text class="rt-txt" x="190" y="70" text-anchor="middle">R2</text>
+              <circle class="rt-node" cx="330" cy="65" r="20"/><text class="rt-txt" x="330" y="70" text-anchor="middle">R3</text>
+              <circle class="rt-node" cx="200" cy="215" r="20"/><text class="rt-txt" x="200" y="220" text-anchor="middle">R4</text>
+              <circle class="rt-node" cx="410" cy="150" r="20"/><text class="rt-txt" x="410" y="155" text-anchor="middle">R5</text>
+            </g>
+            <text class="rt-gen rt-gen1" x="470" y="258" text-anchor="end">gen 1 · R1→R5 via R4 · cost 20</text>
+            <text class="rt-gen rt-gen2" x="470" y="258" text-anchor="end">gen 2 · R4–R5 down · cost 35</text>
+          </svg>
+        </div>
+        <div class="pbody">
+          <h3><a href="projects/routing-controller.html">Link-State Routing Controller</a></h3>
+          <p class="who">Solo · CSC 138 · Fall 2026</p>
+          <ul class="chips"><li>Java 21</li><li>Dijkstra</li><li>Forwarding tables</li><li>Atomic snapshots</li><li>JSON over TCP</li></ul>
+          <ul class="stats">
+            <li>9/9 unit + 8/8 end-to-end</li>
+            <li>0.42 ms event → publish</li>
+            <li>survives partition</li>
+          </ul>
+          <p>
+            A controller that recomputes shortest paths for every router when links fail or recover, and publishes
+            all forwarding tables as one versioned snapshot, so concurrent clients never see a half-updated
+            network. It handles network partitions and recovery, and rejects bad input without changing the
+            installed routes.
+          </p>
+          <p class="links">
+            <a href="projects/routing-controller.html">Read the case study →</a>
+            <a href="https://github.com/ssimran2053/link-state-routing-controller">Source ↗</a>
+          </p>
+        </div>
+      </article>
+
+      <article class="pcard spot reveal">
+        <div class="thumb">
+          <span class="badge">CASE STUDY · P4</span>
+          <svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animation: requests flow through four gates (rate limit, authentication, ownership, schema); some are stopped at a gate and turn red, others pass and turn green.">
+            <style>
+              .pg{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}.pt{font:600 10px 'JetBrains Mono',monospace;fill:#e6edf3}
+              .pc{font:600 11px 'JetBrains Mono',monospace;fill:#ff6b6b}.ps{font:10px 'JetBrains Mono',monospace;fill:#5d6b79}
+              @media (prefers-reduced-motion: reduce){.panim{display:none}}
+            </style>
+            <line x1="20" y1="135" x2="460" y2="135" stroke="#22374d" stroke-width="1.5"/>
+            <rect class="pg" x="100" y="60" width="14" height="150" rx="4"/><text class="pt" x="107" y="48" text-anchor="middle">RATE</text><text class="pc" x="107" y="232" text-anchor="middle">429</text>
+            <rect class="pg" x="190" y="60" width="14" height="150" rx="4"/><text class="pt" x="197" y="48" text-anchor="middle">AUTH</text><text class="pc" x="197" y="232" text-anchor="middle">401</text>
+            <rect class="pg" x="280" y="60" width="14" height="150" rx="4"/><text class="pt" x="287" y="48" text-anchor="middle">OWNER</text><text class="pc" x="287" y="232" text-anchor="middle">403</text>
+            <rect class="pg" x="370" y="60" width="14" height="150" rx="4"/><text class="pt" x="377" y="48" text-anchor="middle">SCHEMA</text><text class="pc" x="377" y="232" text-anchor="middle">400</text>
+            <text class="pt" x="452" y="124" text-anchor="middle" fill="#3ddc97">200</text>
+            <g class="panim">
+              <circle cy="135" r="7"><animate attributeName="cx" values="20;270;270" keyTimes="0;0.6;1" dur="5s" begin="0s" repeatCount="indefinite"/><animate attributeName="fill" values="#ffb547;#ffb547;#ff6b6b;#ff6b6b" keyTimes="0;0.58;0.62;1" dur="5s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.85;1" dur="5s" begin="0s" repeatCount="indefinite"/></circle>
+              <circle cy="135" r="7" opacity="0"><animate attributeName="cx" values="20;455;455" keyTimes="0;0.75;1" dur="5s" begin="1s" repeatCount="indefinite"/><animate attributeName="fill" values="#ffb547;#ffb547;#3ddc97;#3ddc97" keyTimes="0;0.72;0.76;1" dur="5s" begin="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.85;1" dur="5s" begin="1s" repeatCount="indefinite"/></circle>
+              <circle cy="135" r="7" opacity="0"><animate attributeName="cx" values="20;90;90" keyTimes="0;0.3;1" dur="5s" begin="2s" repeatCount="indefinite"/><animate attributeName="fill" values="#ffb547;#ffb547;#ff6b6b;#ff6b6b" keyTimes="0;0.28;0.32;1" dur="5s" begin="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.85;1" dur="5s" begin="2s" repeatCount="indefinite"/></circle>
+              <circle cy="135" r="7" opacity="0"><animate attributeName="cx" values="20;360;360" keyTimes="0;0.7;1" dur="5s" begin="3s" repeatCount="indefinite"/><animate attributeName="fill" values="#ffb547;#ffb547;#ff6b6b;#ff6b6b" keyTimes="0;0.68;0.72;1" dur="5s" begin="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.85;1" dur="5s" begin="3s" repeatCount="indefinite"/></circle>
+              <circle cy="135" r="7" opacity="0"><animate attributeName="cx" values="20;180;180" keyTimes="0;0.45;1" dur="5s" begin="4s" repeatCount="indefinite"/><animate attributeName="fill" values="#ffb547;#ffb547;#ff6b6b;#ff6b6b" keyTimes="0;0.43;0.47;1" dur="5s" begin="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.85;1" dur="5s" begin="4s" repeatCount="indefinite"/></circle>
+            </g>
+            <text class="ps" x="20" y="258">first failing gate wins · anything not allowed is denied</text>
+          </svg>
+        </div>
+        <div class="pbody">
+          <h3><a href="projects/edge-policy-engine.html">Edge API Security Policy Engine</a></h3>
+          <p class="who">Solo · CSC 138 · Fall 2026</p>
+          <ul class="chips"><li>Java 21</li><li>Token bucket</li><li>Authentication</li><li>BOLA checks</li><li>Allowlist validation</li></ul>
+          <ul class="stats">
+            <li>6/6 traces as expected</li>
+            <li>4 layered defenses</li>
+            <li>fails closed</li>
+          </ul>
+          <p>
+            A policy engine that screens API requests through rate limiting, authentication, ownership (BOLA) checks
+            and strict body validation, and denies anything not explicitly allowed. The write-up also covers two gaps
+            I found in my own implementation while testing it: path traversal and loose number formats.
+          </p>
+          <p class="links">
+            <a href="projects/edge-policy-engine.html">Read the case study →</a>
+            <a href="https://github.com/ssimran2053/edge-api-policy-engine">Source ↗</a>
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="web">
+    <h2 class="big-h reveal"><span class="num">02</span>Full-Stack Web Apps</h2>
+    <p class="sub-h reveal">A solo challenge prototype and a team project, both live, each with its own write-up.</p>
+    <div class="grid">
+      <article class="pcard spot reveal">
+        <div class="thumb">
+          <span class="badge">LIVE DEMO</span>
+          <img src="img/shiftready.webp" width="960" height="540" loading="lazy" alt="ShiftReady sign-in screen: 'Hand-off practice. Unit early warning.' with guest learner and educator options.">
+        </div>
+        <div class="pbody">
+          <h3><a href="projects/shiftready.html">ShiftReady</a></h3>
+          <p class="who">Solo · Future Health Digital Innovation Challenge · Nov 2026</p>
+          <ul class="chips"><li>Next.js</li><li>TypeScript</li><li>Postgres</li><li>Claude API</li><li>1,417 tests</li></ul>
+          <p>
+            A training prototype where new nurses practice patient hand-offs on synthetic charts, and a rule-based
+            early warning tells unit educators when many learners miss the same critical cue.
+          </p>
+          <p class="links">
+            <a href="projects/shiftready.html">Read more →</a>
+            <a href="https://shiftready-mauve.vercel.app">Live demo ↗</a>
+            <a href="https://github.com/ssimran2053/shiftready">Source ↗</a>
+          </p>
+        </div>
+      </article>
+
+      <article class="pcard spot reveal">
+        <div class="thumb">
+          <span class="badge right">LIVE DEMO · TEAM OF 5</span>
+          <img src="img/prodigy-dashboard-card.webp" width="960" height="540" loading="lazy" alt="Prodigy Connect dashboard: navigation sidebar, counts of available services and saved favorites, and a Quick Actions panel.">
+        </div>
+        <div class="pbody">
+          <h3><a href="projects/prodigy-connect.html">Prodigy Connect</a></h3>
+          <p class="who">Team of 5 · CSC 131, Software Engineering · Fall 2025</p>
+          <ul class="chips"><li>React</li><li>Node.js</li><li>Express</li><li>MongoDB</li><li>JWT</li></ul>
+          <p>
+            A web app connecting people who need local services with students and freelancers who offer them. It has
+            accounts, job postings, messaging, reviews, scheduling and map search. I set up the project, wrote the backend
+            (JWT auth, six REST APIs and API test scripts), and integrated the team's React frontend.
+          </p>
+          <p class="links">
+            <a href="projects/prodigy-connect.html">Read more →</a>
+            <a href="https://prodigy-connect-1.onrender.com/">Live demo ↗</a>
+            <a href="https://github.com/ssimran2053/Prodigy-Connect">Source ↗</a>
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2 class="big-h reveal"><span class="num">03</span>About</h2>
+    <p class="sub-h reveal">Computer science student at Sacramento State.</p>
+    <div class="about-grid">
+      <div class="reveal">
+        <p>
+          I'm a computer science student at Sacramento State, finishing my B.S. in December 2027. This fall, in
+          Computer Networks, I built four systems on my own: a rate-limiting API gateway, a reliable file sender
+          over UDP, a link-state routing controller and an API security policy engine. I wrote these case studies
+          to show how each one works, how I tested it, and where it still falls short.
+        </p>
+        <p>
+          Outside of networking I've built web apps: Prodigy Connect with a team in Software Engineering, and
+          ShiftReady, a solo prototype for a health innovation challenge.
+        </p>
+        <div class="social">
+          <a href="https://github.com/ssimran2053"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.7 16.3 4.4 12l4.3-4.3-1.4-1.4L1.6 12l5.7 5.7zm6.6 0 4.3-4.3-4.3-4.3 1.4-1.4 5.7 5.7-5.7 5.7z"/></svg>github.com/ssimran2053</a>
+          <a href="https://www.linkedin.com/in/simranpal-singh-aa9646219/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V5a2 2 0 0 1 2-2zm0 3h4V5h-4zM4 8v4h16V8zm0 6v5h16v-5h-6v1h-4v-1z"/></svg>LinkedIn</a>
+          <a href="mailto:ssimran2053@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2.3V17h16V7.3l-8 5.3zM5.4 7 12 11.4 18.6 7z"/></svg>ssimran2053@gmail.com</a>
+        </div>
+      </div>
+      <aside class="edu reveal" aria-label="Education">
+        <p class="label">education</p>
+        <h3>B.S. Computer Science</h3>
+        <p class="when">California State University, Sacramento · expected Dec 2027</p>
+        <p class="label">relevant coursework</p>
+        <ul>
+          <li>CSC 138, Computer Networks</li>
+          <li>CSC 131, Software Engineering</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2 class="big-h reveal"><span class="num">04</span>Toolkit</h2>
+    <p class="sub-h reveal">Languages, tools and concepts used in the projects on this page.</p>
+    <dl class="skills reveal">
+      <dt>languages</dt><dd>Java, TypeScript, JavaScript, SQL, HTML/CSS</dd>
+      <dt>networking</dt><dd>TCP and UDP sockets, HTTP/1.1 parsing and framing, RFC 868 Time, WHOIS and Redis RESP2 clients, reliable transport (sliding window, RTO estimation, congestion control), link-state routing with Dijkstra, JSON wire protocols</dd>
+      <dt>concurrency</dt><dd>Java threads and virtual threads, futures with cancellation, lock-guarded shared state, atomic publication of immutable snapshots</dd>
+      <dt>security</dt><dd>Token-bucket rate limiting, token authentication, object-level authorization (BOLA) checks, allowlist input validation</dd>
+      <dt>web</dt><dd>React, Next.js, Vite, Tailwind CSS, Node.js, Express, MongoDB, PostgreSQL, JWT authentication</dd>
+      <dt>testing &amp; tools</dt><dd>Vitest, Git and GitHub (pull-request workflow), Vercel, IntelliJ IDEA, WebStorm</dd>
+    </dl>
+  </section>
+
+  <section id="contact" class="contact-cta reveal">
+    <h2 class="big-h"><span class="num">05</span>Let's connect.</h2>
+    <p class="sub-h">Happy to talk about any of these projects.</p>
+    <a class="mail" href="mailto:ssimran2053@gmail.com">ssimran2053@gmail.com</a>
+    <div class="actions" style="justify-content:center">
+      <a class="btn" href="https://github.com/ssimran2053"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.7 16.3 4.4 12l4.3-4.3-1.4-1.4L1.6 12l5.7 5.7zm6.6 0 4.3-4.3-4.3-4.3 1.4-1.4 5.7 5.7-5.7 5.7z"/></svg>GitHub ↗</a>
+      <a class="btn" href="https://www.linkedin.com/in/simranpal-singh-aa9646219/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V5a2 2 0 0 1 2-2zm0 3h4V5h-4zM4 8v4h16V8zm0 6v5h16v-5h-6v1h-4v-1z"/></svg>LinkedIn ↗</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    © 2026 Simranpal Singh · <a href="https://github.com/ssimran2053">GitHub</a> · <a href="https://www.linkedin.com/in/simranpal-singh-aa9646219/">LinkedIn</a> · <a href="mailto:ssimran2053@gmail.com">Email</a>
+    <div class="eof">FIN → ACK · connection closed gracefully</div>
+  </div>
+</footer>
+
+<div class="txbar" aria-hidden="true"><span>sender → you</span><span class="rail"><span id="tx-fill"></span></span><span id="tx-label">TX 00%</span></div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+// Decorative enhancements only. Every piece of content is plain HTML and works without this file.
+(() => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.documentElement.classList.add("js");
+
+  /* ---------- 1. Live network mesh behind the hero (nodes, links, packets) ---------- */
+  const canvas = document.getElementById("net");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    let W, H, dpr, nodes = [], packets = [], mouse = { x: -9999, y: -9999 };
+    const LINK = 150;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(110, (W * H) / 11000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.6 + 1
+      }));
+      packets = [];
+    }
+
+    function links() {
+      const out = [];
+      for (let i = 0; i < nodes.length; i++)
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < LINK) out.push([a, b, d]);
+        }
+      return out;
+    }
+
+    function spawn(ls) {
+      if (!ls.length) return;
+      const [a, b] = ls[(Math.random() * ls.length) | 0];
+      packets.push({ a, b, t: 0, speed: 0.012 + Math.random() * 0.012, lost: Math.random() < 0.12 });
+    }
+
+    let last = 0;
+    function frame(ts) {
+      ctx.clearRect(0, 0, W, H);
+      for (const n of nodes) {
+        if (!reduce) {
+          n.x += n.vx; n.y += n.vy;
+          if (n.x < 0 || n.x > W) n.vx *= -1;
+          if (n.y < 0 || n.y > H) n.vy *= -1;
+          const dx = n.x - mouse.x, dy = n.y - mouse.y, dm = Math.hypot(dx, dy);
+          if (dm < 120 && dm > 0) { n.x += (dx / dm) * 0.9; n.y += (dy / dm) * 0.9; }
+        }
+      }
+      const ls = links();
+      for (const [a, b, d] of ls) {
+        const near = Math.hypot((a.x + b.x) / 2 - mouse.x, (a.y + b.y) / 2 - mouse.y) < 160;
+        ctx.strokeStyle = near ? `rgba(61,220,151,${0.55 * (1 - d / LINK)})` : `rgba(108,182,255,${0.28 * (1 - d / LINK)})`;
+        ctx.lineWidth = near ? 1.1 : 0.8;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      for (const n of nodes) {
+        ctx.fillStyle = "rgba(170,205,240,0.75)";
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!reduce) {
+        if (ts - last > 160) { spawn(ls); last = ts; }
+        packets = packets.filter(p => {
+          p.t += p.speed;
+          if (p.lost && p.t > 0.55) p.fade = (p.fade || 1) - 0.06;
+          if (p.t >= 1 || p.fade <= 0) return false;
+          const x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t;
+          const alpha = p.fade ?? 1;
+          ctx.fillStyle = p.lost && p.t > 0.55 ? `rgba(255,107,107,${alpha})` : `rgba(255,181,71,${alpha})`;
+          ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          return true;
+        });
+        requestAnimationFrame(frame);
+      }
+    }
+
+    window.addEventListener("resize", resize);
+    canvas.parentElement.addEventListener("mousemove", e => {
+      const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    });
+    canvas.parentElement.addEventListener("mouseleave", () => { mouse.x = mouse.y = -9999; });
+    resize(); requestAnimationFrame(frame);
+  }
+
+  /* ---------- 2. Typewriter line ---------- */
+  const tw = document.querySelector("[data-type]");
+  if (tw && !reduce) {
+    const phrases = JSON.parse(tw.dataset.type);
+    let p = 0, i = phrases[0].length, deleting = true;
+    const tick = () => {
+      const word = phrases[p];
+      tw.textContent = word.slice(0, i);
+      if (deleting) { i--; if (i < 0) { deleting = false; p = (p + 1) % phrases.length; i = 0; } }
+      else { i++; if (i > phrases[p].length) { deleting = true; setTimeout(tick, 1800); return; } }
+      setTimeout(tick, deleting ? 28 : 55);
+    };
+    setTimeout(tick, 2200);
+  }
+
+  /* ---------- 3. Reveal on scroll ---------- */
+  const els = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduce) {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    els.forEach(el => io.observe(el));
+  } else els.forEach(el => el.classList.add("in"));
+
+  /* ---------- 4. "Transfer progress" bar = scroll position ---------- */
+  const bar = document.getElementById("tx-fill"), label = document.getElementById("tx-label");
+  if (bar) {
+    const upd = () => {
+      const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+      const pct = max > 0 ? Math.round((h.scrollTop / max) * 100) : 100;
+      bar.style.width = pct + "%";
+      if (label) label.textContent = pct >= 99 ? "ACK · transfer complete" : `TX ${String(pct).padStart(2, "0")}% · seq ${Math.round(pct * 0.48)}/48`;
+    };
+    window.addEventListener("scroll", upd, { passive: true }); upd();
+  }
+
+  /* ---------- 5. Spotlight that follows the cursor on cards ---------- */
+  document.querySelectorAll(".spot").forEach(card => {
+    card.addEventListener("mousemove", e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
+})();
+
+/* ---------- 6. Highlight the nav link for the section in view ---------- */
+(() => {
+  const links = [...document.querySelectorAll('nav .links a[href^="#"]')];
+  const map = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+  const secs = [...map.keys()].map(id => document.getElementById(id)).filter(Boolean);
+  if (!secs.length || !("IntersectionObserver" in window)) return;
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { links.forEach(l => l.classList.remove("active")); map.get(e.target.id)?.classList.add("active"); }
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  secs.forEach(s => spy.observe(s));
+})();
+
+/* ---------- 7. Copy buttons on command blocks ---------- */
+(() => {
+  document.querySelectorAll("pre.cmd").forEach(pre => {
+    const wrap = document.createElement("div"); wrap.className = "cmdwrap";
+    pre.parentNode.insertBefore(wrap, pre); wrap.appendChild(pre);
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "copy"; btn.textContent = "Copy";
+    btn.addEventListener("click", async () => {
+      const text = pre.innerText.split("\n").filter(l => !l.trim().startsWith("#")).map(l => l.replace(/\s+#.*$/, "")).join("\n").trim();
+      try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press Ctrl+C"; }
+      setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+    });
+    wrap.appendChild(btn);
+  });
+})();
