@@ -542,3 +542,4 @@ figure.step-shot { margin: 12px 0 18px; max-width: 460px; }
 figure.step-shot.tall { max-width: 300px; }
 figure.step-shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); }
 figure.step-shot figcaption { font-size: 0.85rem; margin-top: 6px; }
+figure.step-shot video { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); background: #000; }
