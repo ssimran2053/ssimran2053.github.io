@@ -544,3 +544,52 @@ figure.step-shot img { display: block; width: 100%; height: auto; border-radius:
 figure.step-shot figcaption { font-size: 0.85rem; margin-top: 6px; }
 figure.step-shot video { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); background: #000; }
 .edu ul + .label { margin-top: 14px; }
+
+/* ---------- Light mode (opt-in with the toggle; dark stays the default) ---------- */
+.theme-toggle { font: 500 0.78rem var(--mono); color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: 3px 11px; cursor: pointer; margin-left: 4px; }
+.theme-toggle:hover, .theme-toggle:focus-visible { color: var(--ink); border-color: var(--link); outline: none; }
+
+html[data-theme="light"] {
+  --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6;
+  --ink: #0f1720; --muted: #46535f; --faint: #66737f; --border: #d3dbe3;
+  --ack: #0b7a52; --flight: #9a5b00; --drop: #c0352b; --link: #0b5cad; --code-bg: #0c1218;
+  color-scheme: light;
+}
+/* Screens stay dark in light mode: card thumbnails, diagrams, code, terminal, game canvases */
+html[data-theme="light"] .thumb, html[data-theme="light"] figure svg, html[data-theme="light"] pre,
+html[data-theme="light"] .term, html[data-theme="light"] .gol-frame {
+  --ack: #3ddc97; --flight: #ffb547; --drop: #ff6b6b; --link: #6cb6ff;
+  --ink: #e6edf3; --muted: #9aa7b4; --faint: #5d6b79; --border: #223041; --surface: #10161e; --surface-2: #151d27;
+}
+html[data-theme="light"] pre { border-color: #223041; }
+html[data-theme="light"] body::before {
+  background-image: linear-gradient(rgba(15,23,32,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,32,0.04) 1px, transparent 1px);
+}
+html[data-theme="light"] header { background: rgba(246,248,250,0.86); }
+html[data-theme="light"] .txbar { background: rgba(246,248,250,0.92); }
+html[data-theme="light"] .hero-full::after {
+  background: radial-gradient(ellipse 60% 70% at 28% 50%, rgba(246,248,250,0.94), rgba(246,248,250,0.45) 70%, transparent),
+              linear-gradient(to bottom, transparent 70%, var(--bg));
+}
+html[data-theme="light"] .hero-full .floor {
+  background-image: linear-gradient(rgba(11,122,82,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(11,122,82,0.18) 1px, transparent 1px);
+}
+html[data-theme="light"] .display {
+  background-image: linear-gradient(100deg, #0f1720 0%, #0f1720 40%, var(--ack) 47%, var(--link) 53%, #0f1720 60%, #0f1720 100%);
+}
+html[data-theme="light"] strong { color: var(--ink); }
+html[data-theme="light"] p code, html[data-theme="light"] li code, html[data-theme="light"] td code { color: #0f2a44; }
+html[data-theme="light"] .btn.primary, html[data-theme="light"] .btn.primary:hover { color: #fff; }
+html[data-theme="light"] .btn.primary:hover { background: #0a6a47; border-color: #0a6a47; }
+html[data-theme="light"] .thumb .badge { color: #062016; }
+html[data-theme="light"] .pbody .stats li { color: #a3206f; background: rgba(163,32,111,0.06); border-color: rgba(163,32,111,0.28); }
+html[data-theme="light"] .pcard:hover { box-shadow: 0 30px 60px -30px rgba(11,122,82,0.3); }
+html[data-theme="light"] .shot { box-shadow: 0 20px 40px -30px rgba(15,23,32,0.4); }
+html[data-theme="light"] .ttt-tabs [role=tab], html[data-theme="light"] .ttt-about, html[data-theme="light"] .ttt-log,
+html[data-theme="light"] .ttt-score, html[data-theme="light"] .ttt-note, html[data-theme="light"] .gol-cap { color: var(--muted); }
+html[data-theme="light"] .ttt-cell { background: #fff; border-color: var(--border); color: var(--ink); }
+html[data-theme="light"] .ttt-cell:not(:disabled):hover, html[data-theme="light"] .ttt-cell:focus-visible { background: #e8f1fb; border-color: var(--link); }
+html[data-theme="light"] .ttt-cell.you { color: #0b5cad; }
+html[data-theme="light"] .ttt-cell.bot { color: #9a5b00; }
+html[data-theme="light"] .ttt-cell.last { border-color: #9a5b00; box-shadow: 0 0 0 1px #9a5b00 inset; }
+html[data-theme="light"] .txbar .rail { background: #dde4eb; }

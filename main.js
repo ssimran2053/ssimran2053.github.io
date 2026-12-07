@@ -55,12 +55,15 @@
       const ls = links();
       for (const [a, b, d] of ls) {
         const near = Math.hypot((a.x + b.x) / 2 - mouse.x, (a.y + b.y) / 2 - mouse.y) < 160;
-        ctx.strokeStyle = near ? `rgba(61,220,151,${0.55 * (1 - d / LINK)})` : `rgba(108,182,255,${0.28 * (1 - d / LINK)})`;
+        const lightMode = document.documentElement.dataset.theme === "light";
+        ctx.strokeStyle = lightMode
+          ? (near ? `rgba(11,122,82,${0.6 * (1 - d / LINK)})` : `rgba(11,92,173,${0.22 * (1 - d / LINK)})`)
+          : (near ? `rgba(61,220,151,${0.55 * (1 - d / LINK)})` : `rgba(108,182,255,${0.28 * (1 - d / LINK)})`);
         ctx.lineWidth = near ? 1.1 : 0.8;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
       for (const n of nodes) {
-        ctx.fillStyle = "rgba(170,205,240,0.75)";
+        ctx.fillStyle = document.documentElement.dataset.theme === "light" ? "rgba(40,80,130,0.5)" : "rgba(170,205,240,0.75)";
         ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
       }
       if (!reduce) {
@@ -227,4 +230,26 @@ if (typeof module !== "undefined") module.exports = { golStep };
   if (typeof document === "undefined") return;
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.querySelectorAll("video[autoplay]").forEach(v => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });
+})();
+
+/* ---------- 10. Light / dark toggle (dark is the default; choice is remembered on this browser) ---------- */
+(() => {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const sync = () => {
+    const light = root.dataset.theme === "light";
+    document.querySelectorAll(".theme-toggle").forEach(b => {
+      b.textContent = light ? "dark mode" : "light mode";
+      b.setAttribute("aria-pressed", String(light));
+      b.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+    });
+    if (meta) meta.setAttribute("content", light ? "#f6f8fa" : "#0a0e13");
+  };
+  document.querySelectorAll(".theme-toggle").forEach(b => b.addEventListener("click", () => {
+    if (root.dataset.theme === "light") delete root.dataset.theme; else root.dataset.theme = "light";
+    try { localStorage.setItem("theme", root.dataset.theme === "light" ? "light" : "dark"); } catch (e) {}
+    sync();
+  }));
+  sync();
 })();

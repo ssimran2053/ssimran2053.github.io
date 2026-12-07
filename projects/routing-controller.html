@@ -9,8 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+  <link rel="stylesheet" href="../style.css?v=5">
+  <script src="../main.js?v=4" defer></script>
 </head>
 <body class="has-tx">
 <header>
@@ -21,6 +22,7 @@
         <a href="../index.html#projects">projects</a>
         <a href="https://github.com/ssimran2053/link-state-routing-controller">source</a>
         <a href="https://github.com/ssimran2053">github</a>
+        <button class="theme-toggle" type="button" aria-pressed="false">light mode</button>
       </div>
     </nav>
   </div>
