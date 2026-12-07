@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simranpal Singh | Computer Science Student Portfolio</title>
   <meta name="claude:search" content="A dark, terminal-styled personal portfolio website for a computer science student, with an animated network-mesh hero and a grid of project cards with animated diagrams. Visitors read case studies of four networking course projects (an API gateway, a reliable UDP sender, a routing controller, an API security policy engine) and links to other work and contact details. Also known as a developer portfolio or engineering portfolio.">
-  <meta name="description" content="Simranpal Singh, Computer Science student at Sacramento State (B.S. expected Dec 2027). Projects: a model access gateway, a reliable UDP file sender, a link-state routing controller, an edge API security policy engine, Prodigy Connect, and ShiftReady.">
+  <meta name="description" content="Simranpal Singh, Computer Science student at Sacramento State (B.S. expected Dec 2027). Projects: a model access gateway, a reliable UDP file sender, a link-state routing controller, an edge API security policy engine, Prodigy Connect, ShiftReady, and a Java OpenGL renderer running Conway's Game of Life.">
   <meta name="theme-color" content="#0a0e13">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,7 @@
       <div class="links">
         <a href="#projects">systems</a>
         <a href="#web">web apps</a>
+        <a href="#graphics">graphics</a>
         <a href="#about">about</a>
         <a href="#skills">skills</a>
         <a href="#contact">contact</a>
@@ -38,13 +39,14 @@
     <p class="hello">&gt; hello, world<span class="caret" aria-hidden="true"></span></p>
     <h1 class="display">Simranpal<br>Singh.</h1>
     <p class="hero-role">Projects I've built:
-      <span class="typed" data-type='["a rate-limiting API gateway.","a reliable file sender over UDP.","a link-state routing controller.","an API security policy engine.","Prodigy Connect, a team web app.","ShiftReady, a health-tech prototype."]'>a rate-limiting API gateway.</span></p>
+      <span class="typed" data-type='["a rate-limiting API gateway.","a reliable file sender over UDP.","a link-state routing controller.","an API security policy engine.","Prodigy Connect, a team web app.","ShiftReady, a health-tech prototype.","Game of Life in Java and OpenGL."]'>a rate-limiting API gateway.</span></p>
     <p class="lead">
       I'm a computer science student at Sacramento State. This semester I built four systems in my
       Computer Networks course: a rate-limiting API gateway, a reliable file sender over UDP, a link-state
       routing controller, and an API security policy engine. Each has a full write-up covering what I built,
       how I tested it, and what I'd improve. I've also worked on Prodigy Connect, a team web app from my
-      Software Engineering course, and ShiftReady, a prototype built for a health innovation challenge.
+      Software Engineering course, ShiftReady, a prototype built for a health innovation challenge, and an
+      OpenGL renderer in Java for my computer graphics course that ends with Conway's Game of Life.
     </p>
     <div class="actions">
       <a class="btn primary" href="#projects">View projects →</a>
@@ -58,8 +60,8 @@
 
 <div class="marquee" aria-hidden="true">
   <div class="track">
-    <span>Java <b>/</b> HTTP/1.1 <b>/</b> Redis RESP2 <b>/</b> UDP <b>/</b> Sliding window <b>/</b> Dijkstra <b>/</b> Token bucket <b>/</b> BOLA checks <b>/</b> React <b>/</b> Next.js <b>/</b> Node.js <b>/</b> MongoDB <b>/</b> Git <b>/</b></span>
-    <span>Java <b>/</b> HTTP/1.1 <b>/</b> Redis RESP2 <b>/</b> UDP <b>/</b> Sliding window <b>/</b> Dijkstra <b>/</b> Token bucket <b>/</b> BOLA checks <b>/</b> React <b>/</b> Next.js <b>/</b> Node.js <b>/</b> MongoDB <b>/</b> Git <b>/</b></span>
+    <span>Java <b>/</b> HTTP/1.1 <b>/</b> Redis RESP2 <b>/</b> UDP <b>/</b> Sliding window <b>/</b> Dijkstra <b>/</b> Token bucket <b>/</b> BOLA checks <b>/</b> OpenGL <b>/</b> GLSL <b>/</b> React <b>/</b> Next.js <b>/</b> Node.js <b>/</b> MongoDB <b>/</b> Git <b>/</b></span>
+    <span>Java <b>/</b> HTTP/1.1 <b>/</b> Redis RESP2 <b>/</b> UDP <b>/</b> Sliding window <b>/</b> Dijkstra <b>/</b> Token bucket <b>/</b> BOLA checks <b>/</b> OpenGL <b>/</b> GLSL <b>/</b> React <b>/</b> Next.js <b>/</b> Node.js <b>/</b> MongoDB <b>/</b> Git <b>/</b></span>
   </div>
 </div>
 
@@ -340,8 +342,42 @@
     </div>
   </section>
 
+  <section id="graphics">
+    <h2 class="big-h reveal"><span class="num">03</span>Graphics &amp; Games</h2>
+    <p class="sub-h reveal">A semester-long Java and OpenGL project from Object-Oriented Computer Graphics (CSC 133, Fall 2026). The code is in a private repo because it's graded coursework, so the write-up explains how it works instead.</p>
+    <div class="grid">
+      <article class="pcard spot reveal">
+        <div class="thumb">
+          <span class="badge">CASE STUDY · PRIVATE SOURCE</span>
+          <div class="gol-frame">
+            <canvas class="gol" width="480" height="270" role="img" aria-label="Animation: Conway's Game of Life on a 16 by 16 grid of colored tiles, settling into a six-cell beehive." data-gol="0001101101110101/0001000101001110/0111001000001000/1010000011001110/1101110001011101/0001001100010010/0100101000101000/0100000000001011/1010010111111110/0111100101010001/0010101101001000/0000001000011001/1001001000100000/0100001100010001/0110111001000000/0101001010010101"></canvas>
+            <span class="gol-gen">gen 0 · 102 alive</span>
+          </div>
+        </div>
+        <div class="pbody">
+          <h3><a href="projects/opengl-game-of-life.html">Java OpenGL Renderer and Game of Life</a></h3>
+          <p class="who">Solo · CSC 133 · Fall 2026</p>
+          <ul class="chips"><li>Java</li><li>OpenGL (LWJGL)</li><li>GLSL</li><li>GLFW</li><li>Gradle</li></ul>
+          <ul class="stats">
+            <li>6 assignments, one codebase</li>
+            <li>0 losses in 457 tic-tac-toe games</li>
+            <li>103 commits</li>
+          </ul>
+          <p>
+            Built up over six assignments: a model drawn from triangle data, a window manager, a tile grid with
+            GLSL shaders and index buffers, wrap-around grid arrays, and finally Conway's Game of Life drawn as
+            colored tiles. It also includes a tic-tac-toe player that I tested against every possible game.
+          </p>
+          <p class="links">
+            <a href="projects/opengl-game-of-life.html">Read the case study →</a>
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <section id="about">
-    <h2 class="big-h reveal"><span class="num">03</span>About</h2>
+    <h2 class="big-h reveal"><span class="num">04</span>About</h2>
     <p class="sub-h reveal">Computer science student at Sacramento State.</p>
     <div class="about-grid">
       <div class="reveal">
@@ -353,7 +389,8 @@
         </p>
         <p>
           Outside of networking I've built web apps: Prodigy Connect with a team in Software Engineering, and
-          ShiftReady, a solo prototype for a health innovation challenge.
+          ShiftReady, a solo prototype for a health innovation challenge. In computer graphics I built an
+          OpenGL renderer in Java over six assignments, ending with Conway's Game of Life.
         </p>
         <div class="social">
           <a href="https://github.com/ssimran2053"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.7 16.3 4.4 12l4.3-4.3-1.4-1.4L1.6 12l5.7 5.7zm6.6 0 4.3-4.3-4.3-4.3 1.4-1.4 5.7 5.7-5.7 5.7z"/></svg>github.com/ssimran2053</a>
@@ -368,6 +405,7 @@
         <p class="label">relevant coursework</p>
         <ul>
           <li>CSC 138, Computer Networks</li>
+          <li>CSC 133, Object-Oriented Computer Graphics Programming</li>
           <li>CSC 131, Software Engineering</li>
         </ul>
       </aside>
@@ -375,20 +413,21 @@
   </section>
 
   <section id="skills">
-    <h2 class="big-h reveal"><span class="num">04</span>Toolkit</h2>
+    <h2 class="big-h reveal"><span class="num">05</span>Toolkit</h2>
     <p class="sub-h reveal">Languages, tools and concepts used in the projects on this page.</p>
     <dl class="skills reveal">
       <dt>languages</dt><dd>Java, TypeScript, JavaScript, SQL, HTML/CSS</dd>
       <dt>networking</dt><dd>TCP and UDP sockets, HTTP/1.1 parsing and framing, RFC 868 Time, WHOIS and Redis RESP2 clients, reliable transport (sliding window, RTO estimation, congestion control), link-state routing with Dijkstra, JSON wire protocols</dd>
       <dt>concurrency</dt><dd>Java threads and virtual threads, futures with cancellation, lock-guarded shared state, atomic publication of immutable snapshots</dd>
       <dt>security</dt><dd>Token-bucket rate limiting, token authentication, object-level authorization (BOLA) checks, allowlist input validation</dd>
+      <dt>graphics</dt><dd>OpenGL through LWJGL, GLSL vertex and fragment shaders, vertex and index buffers, orthographic projection with JOML, GLFW windows and callbacks</dd>
       <dt>web</dt><dd>React, Next.js, Vite, Tailwind CSS, Node.js, Express, MongoDB, PostgreSQL, JWT authentication</dd>
-      <dt>testing &amp; tools</dt><dd>Vitest, Git and GitHub (pull-request workflow), Vercel, IntelliJ IDEA, WebStorm</dd>
+      <dt>testing &amp; tools</dt><dd>Vitest, Gradle, Git and GitHub (pull-request workflow), Vercel, IntelliJ IDEA, WebStorm</dd>
     </dl>
   </section>
 
   <section id="contact" class="contact-cta reveal">
-    <h2 class="big-h"><span class="num">05</span>Let's connect.</h2>
+    <h2 class="big-h"><span class="num">06</span>Let's connect.</h2>
     <p class="sub-h">Happy to talk about any of these projects.</p>
     <a class="mail" href="mailto:ssimran2053@gmail.com">ssimran2053@gmail.com</a>
     <div class="actions" style="justify-content:center">

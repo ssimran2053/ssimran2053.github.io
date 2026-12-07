@@ -164,3 +164,60 @@
     wrap.appendChild(btn);
   });
 })();
+
+/* ---------- 8. Conway's Game of Life tiles (CSC 133 project), same input file and rules as the Java version ---------- */
+const golStep = (grid) => {
+  const n = grid.length, m = grid[0].length;
+  return grid.map((row, r) => row.map((alive, c) => {
+    let live = 0;
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++)
+        if (dr || dc) live += grid[(r + dr + n) % n][(c + dc + m) % m];   // edges wrap around
+    return (alive && (live === 2 || live === 3)) || (!alive && live === 3) ? 1 : 0;
+  }));
+};
+if (typeof module !== "undefined") module.exports = { golStep };
+(() => {
+  if (typeof document === "undefined") return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("canvas.gol").forEach(cv => {
+    const start = cv.dataset.gol.split("/").map(r => [...r].map(Number));
+    const rows = start.length, cols = start[0].length;
+    const colors = start.flat().map(() => `hsl(${(Math.random() * 360) | 0} ${55 + Math.random() * 35}% ${45 + Math.random() * 25}%)`);
+    const label = cv.parentElement.querySelector(".gol-gen");
+    const ctx = cv.getContext("2d");
+    let grid = start, gen = 0, hold = 0, timer = null;
+
+    function draw() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = cv.clientWidth, H = cv.clientHeight;
+      if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      const pad = Math.max(1.5, W / 220), off = W / 40;
+      const tw = (W - 2 * off - (cols - 1) * pad) / cols, th = (H - 2 * off - (rows - 1) * pad) / rows;
+      let alive = 0;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (grid[r][c]) {
+        alive++;
+        ctx.fillStyle = colors[r * cols + c];
+        ctx.fillRect(off + c * (tw + pad), off + r * (th + pad), tw, th);
+      }
+      if (label) label.textContent = `gen ${gen} · ${alive} alive`;
+    }
+    function tick() {
+      const next = golStep(grid);
+      if (JSON.stringify(next) === JSON.stringify(grid)) {       // settled: hold, then replay
+        if (++hold > 10) { grid = start; gen = 0; hold = 0; }
+      } else { grid = next; gen++; }
+      draw();
+    }
+    draw();
+    if (reduce) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !timer) timer = setInterval(tick, 300);   // 300 ms per generation, like FRAME_DELAY_MS
+      else if (!e.isIntersecting && timer) { clearInterval(timer); timer = null; }
+    });
+    io.observe(cv);
+    window.addEventListener("resize", draw);
+  });
+})();

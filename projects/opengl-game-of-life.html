@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java OpenGL Renderer and Game of Life: Case Study | Simranpal Singh</title>
+  <meta name="description" content="Case study: a Java and OpenGL (LWJGL) graphics project built over six assignments in CSC 133, ending with Conway's Game of Life drawn as tiles, plus a tic-tac-toe player that never lost in 457 tested games.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body class="has-tx">
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="../index.html">simranpal.singh</a>
+      <div class="links">
+        <a href="../index.html#graphics">projects</a>
+        <a href="https://github.com/ssimran2053">github</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumb"><a href="../index.html#graphics">← Projects</a> / Java OpenGL Renderer and Game of Life</p>
+  <p class="eyebrow">Case study · Object-Oriented Computer Graphics · Six assignments</p>
+  <h1>Java OpenGL Renderer and Game of Life</h1>
+  <ul class="tags">
+    <li>Java</li><li>OpenGL (LWJGL)</li><li>GLSL shaders</li><li>GLFW</li><li>JOML</li><li>Gradle</li>
+  </ul>
+  <p class="lead">
+    Over one semester I grew a single Java project, one assignment at a time, from drawing a bunny out of
+    triangles in a data file into a small OpenGL tile engine. The last assignment runs Conway's Game of Life on
+    a 16 × 16 grid and draws each live cell as a colored tile. Along the way the same project also got a
+    tic-tac-toe player that I tested against every possible game.
+  </p>
+  <dl class="facts">
+    <div><dt>Role</dt><dd>Solo developer</dd></div>
+    <div><dt>Course</dt><dd>CSC 133, Object-Oriented Computer Graphics Programming</dd></div>
+    <div><dt>Term</dt><dd>Fall 2026 (Sep to Dec)</dd></div>
+    <div><dt>Source</dt><dd>Private repository (graded coursework)</dd></div>
+  </dl>
+
+  <figure>
+    <div class="gol-frame">
+      <canvas class="gol" width="760" height="500" role="img" aria-label="Animation: Conway's Game of Life on a 16 by 16 grid of colored tiles on black, starting from gol_input_1.txt and settling into a six-cell beehive." data-gol="0001101101110101/0001000101001110/0111001000001000/1010000011001110/1101110001011101/0001001100010010/0100101000101000/0100000000001011/1010010111111110/0111100101010001/0010101101001000/0000001000011001/1001001000100000/0100001100010001/0110111001000000/0101001010010101"></canvas>
+      <span class="gol-gen">gen 0 · 102 alive</span>
+    </div>
+    <figcaption>
+      Redrawn in your browser, not a screenshot: same input file (<code>gol_input_1.txt</code>), same rules and
+      wrap-around edges, and the same 300 ms per generation as my Java version. I checked this animation
+      against my Java program's output for the first 61 generations and they match. It settles into a
+      six-cell "beehive" at generation 46.
+    </figcaption>
+  </figure>
+
+  <h2><span class="num">01</span>Problem and what I built</h2>
+  <p>
+    Each assignment added a layer to the same codebase, so earlier design choices had to hold up later. In
+    order:
+  </p>
+  <ol class="steps">
+    <li><strong>Bunny from a data file.</strong> Read comma- and whitespace-separated triangle data, expand it into per-vertex positions and colors, and fit an orthographic projection around the model so it's centered.</li>
+    <li><strong>Window manager.</strong> Moved all GLFW window setup into <code>SSWindowManager</code>, a single shared instance that owns the window, makes its OpenGL context current, and handles resizing.</li>
+    <li><strong>Tic-tac-toe player.</strong> A console game where the machine plays against you with a fixed strategy (details below).</li>
+    <li><strong>Tile grid with modern shaders.</strong> Switched from old fixed-function shaders to GLSL 330 with vertex attributes. Each vertex carries position, texture coordinates and color in one interleaved buffer, and tiles are drawn from an index buffer.</li>
+    <li><strong>Grid data structures.</strong> A 2D integer array that loads from and saves to files, finds neighbors at distance 1, 2 and 3 with wrap-around edges, and shuffles itself with a seeded Fisher-Yates-Knuth shuffle. A "ping-pong" subclass adds a second buffer for the next state.</li>
+    <li><strong>Game of Life.</strong> Applies Conway's rules using that ping-pong array and renders only the live cells each frame.</li>
+  </ol>
+  <div class="callout">
+    <p>
+      <strong>What I built vs. what was provided.</strong> The course provided the Gradle build, the bunny and
+      grid data files, a starter OpenGL program, the driver programs that exercise each assignment, and UML
+      class designs to follow. I wrote the classes behind those designs: the renderers, the vertex data and
+      window managers, the grid arrays, the Game of Life logic and the tic-tac-toe player.
+    </p>
+    <p>
+      <strong>AI use.</strong> The course required a log of every AI prompt, and I kept one for each
+      assignment. An AI assistant wrote some specific pieces, including the data file parser, the shader
+      strings, the centered projection, the window-resize callback, the wrap-around index helper, and the two
+      fork methods in the tic-tac-toe player. Elsewhere I asked it to explain concepts rather than write code.
+      Every AI-written piece is marked in the source with <code>&lt;generated_code&gt;</code> comments.
+    </p>
+  </div>
+
+  <h2><span class="num">02</span>Architecture</h2>
+  <figure>
+    <svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Packages: drivers call renderers; renderers use the window manager, vertex data manager and the Game of Life array; the array classes inherit 2D int array, ping-pong array, Game of Life array; the tic-tac-toe backend is a separate package.">
+      <style>
+        .b{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}
+        .s{fill:#0f2233;stroke:#6cb6ff;stroke-width:1.5}
+        .t{font:13px 'Space Grotesk',system-ui,sans-serif;fill:#e6edf3}
+        .m{font:11px 'JetBrains Mono',monospace;fill:#9aa7b4}
+        .a{stroke:#8b98a5;stroke-width:1.5;fill:none;marker-end:url(#ar3)}
+        .i{stroke:#3ddc97;stroke-width:1.5;fill:none;marker-end:url(#ar4)}
+      </style>
+      <defs>
+        <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8b98a5"/></marker>
+        <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="none" stroke="#3ddc97"/></marker>
+      </defs>
+      <text class="m" x="20" y="22">pkgDriver</text>
+      <rect class="b" x="20" y="32" width="150" height="56" rx="6"/><text class="t" x="32" y="56">Driver06, DriverTM,</text><text class="t" x="32" y="74">DriverAOS, DriverTTT</text>
+
+      <text class="m" x="220" y="22">pkgSSRenderEngine</text>
+      <rect class="s" x="220" y="32" width="170" height="56" rx="6"/><text class="t" x="232" y="56">SSGoLRenderer</text><text class="m" x="232" y="74">(also TM and AOS)</text>
+      <rect class="b" x="220" y="112" width="170" height="44" rx="6"/><text class="t" x="232" y="139">SSVertexDataManager</text>
+      <rect class="b" x="220" y="172" width="170" height="44" rx="6"/><text class="t" x="232" y="199">SSFileDataManager</text>
+
+      <text class="m" x="440" y="22">pkgSSUtils</text>
+      <rect class="b" x="440" y="32" width="150" height="44" rx="6"/><text class="t" x="452" y="59">SSWindowManager</text>
+      <rect class="b" x="440" y="112" width="150" height="36" rx="6"/><text class="t" x="452" y="135">SS2DIntArray</text>
+      <rect class="b" x="440" y="172" width="150" height="36" rx="6"/><text class="t" x="452" y="195">SSPingPongArray</text>
+      <rect class="s" x="440" y="232" width="150" height="36" rx="6"/><text class="t" x="452" y="255">SSGoLArray</text>
+      <path class="i" d="M515 170V150"/><path class="i" d="M515 230V210"/>
+      <text class="m" x="600" y="164">extends</text><text class="m" x="600" y="224">extends</text>
+
+      <text class="m" x="620" y="22">pkgSSTTTBackend</text>
+      <rect class="b" x="620" y="32" width="124" height="56" rx="6"/><text class="t" x="632" y="56">SSMachinePlayer</text><text class="m" x="632" y="74">Board, IOManager</text>
+
+      <path class="a" d="M170 60H218"/>
+      <path class="a" d="M390 54H438"/>
+      <path class="a" d="M305 88V110"/>
+      <path class="a" d="M390 76 C 420 120, 420 240, 438 250"/>
+      <path class="a" d="M95 88 C 95 300, 682 300, 682 90"/>
+      <text class="m" x="20" y="280">DriverTTT → tic-tac-toe (console only)</text>
+    </svg>
+    <figcaption>
+      Each frame of the Game of Life: the array computes the next generation, the renderer rebuilds the index
+      buffer for live cells only, and one <code>glDrawElements</code> call draws them.
+    </figcaption>
+  </figure>
+
+  <h2><span class="num">03</span>Design decisions and tradeoffs</h2>
+  <h3>Two buffers so a generation never reads itself</h3>
+  <p>
+    Every cell in Game of Life must be updated from the <em>same</em> previous generation. If I wrote new values
+    into the array I was reading, cells later in the loop would see a mix of old and new states.
+    <code>SSPingPongArray</code> keeps a second "next" array: the update writes only into it, then the two
+    arrays swap in one step. <code>SSGoLArray</code> adds just the rules on top: a live cell survives with 2 or 3
+    live neighbors, and a dead cell comes alive with exactly 3.
+  </p>
+<pre><code>final int liveNeighbors = getN2NeighborsSum(row, col);   <span class="dim">// 8 neighbors, edges wrap</span>
+final boolean survives = isAlive
+        &amp;&amp; liveNeighbors &gt;= MIN_SURVIVE_NEIGHBORS
+        &amp;&amp; liveNeighbors &lt;= MAX_SURVIVE_NEIGHBORS;
+final boolean isBorn = !isAlive &amp;&amp; liveNeighbors == BIRTH_NEIGHBORS;
+setCellValue(row, col, (survives || isBorn) ? ALIVE : DEAD);  <span class="dim">// writes the next buffer</span></code></pre>
+
+  <h3>Wrap-around neighbors</h3>
+  <p>
+    The grid wraps, so the cell above row 0 is the last row. In Java, <code>(row - 1) % numRows</code> gives
+    <code>-1</code> for row 0, not the last row, because <code>%</code> keeps the sign of the left side. A small
+    helper (one of the AI-written pieces) adds the size back before taking the remainder, so every neighbor
+    index is valid, and all three neighbor distances go through it.
+  </p>
+
+  <h3>Upload the tiles once, then draw only what's alive</h3>
+  <p>
+    All 256 tiles' vertices go to the GPU once at startup. Each frame, the renderer only rebuilds the much
+    smaller <em>index</em> buffer: six indices (two triangles) per live cell. Dead cells simply aren't drawn, so
+    the black background shows through, and the vertex data never has to be re-sent. The tradeoff is that the
+    whole index buffer is rebuilt every frame instead of patching the cells that changed, which is simple and
+    plenty fast at 16 × 16.
+  </p>
+
+  <h3>Fixing the quarter-size grid on a Retina Mac</h3>
+  <p>
+    On my MacBook the grid first drew only in the bottom-left quarter of the window. The window size I asked
+    for is in screen points, but a Retina display's framebuffer has twice as many pixels each way, so
+    <code>glViewport</code> was covering only a quarter of it. I now ask GLFW for the real framebuffer size with
+    <code>glfwGetFramebufferSize</code> right after the context is made current, and use that for the viewport,
+    while the projection stays in window units.
+  </p>
+
+  <h3>A tic-tac-toe player that always plays in priority order</h3>
+  <p>
+    On each turn the machine tries these moves in order and takes the first that applies: win now, block your
+    win, block a fork you could make, make its own fork, take the center, take a side, take a corner. A
+    "fork" is a move that creates two threats at once, which can't both be blocked. Its first reply is fixed:
+    the center, or a corner if you took the center.
+  </p>
+<pre><code>private boolean midGamePlay() {
+    return playToWin() || preventWin() || blockFork() || createFork()
+            || takeCenter() || takeAnySide() || takeOtherCorner();
+}</code></pre>
+
+  <h2><span class="num">04</span>Verification</h2>
+  <p>
+    The graphics need a display, so I checked those by running them on my Mac and comparing with the
+    instructor's demo videos. The logic underneath, I tested with code:
+  </p>
+  <ul>
+    <li>
+      <strong>Neighbor and shuffle output.</strong> Running the grid driver reproduces my saved reference output
+      for distance 1, 2 and 3 neighbors (including the corner cells, where wrapping matters most) and for the
+      seeded Fisher-Yates-Knuth shuffle exactly.
+    </li>
+    <li>
+      <strong>Game of Life.</strong> From <code>gol_input_1.txt</code>, 102 cells are alive at generation 0. The
+      population falls and stabilizes at 6 cells in a beehive pattern by generation 46, and stays there.
+    </li>
+    <li>
+      <strong>Tic-tac-toe, every possible game.</strong> I wrote a test harness that plays every move you could
+      make at every turn, against the machine's replies. That's 457 distinct complete games.
+    </li>
+  </ul>
+<pre><code>games=457  machineWins=328  draws=129  playerWins=0  errors=0</code></pre>
+  <p>
+    The machine never lost and never crashed. Because its moves are fixed (no randomness), this covers every
+    game a person could play against it, not a sample.
+  </p>
+
+  <h2><span class="num">05</span>Limitations and what I'd improve</h2>
+  <ul>
+    <li><strong>Mac setup is fragile.</strong> macOS runs OpenGL on top of Metal, needs a special startup flag, and rejected float literals like <code>1.0f</code> in my early shaders. Moving to a newer API would avoid this, but the course is built on OpenGL.</li>
+    <li><strong>No automated graphics tests.</strong> I checked the windows by eye. Rendering one frame to an off-screen buffer and comparing pixels would catch regressions automatically.</li>
+    <li><strong>Rebuilding every index each frame.</strong> Fine at 16 × 16, but a much larger grid would want an instanced draw or a shader that reads the cell states from a texture.</li>
+    <li><strong>Fixed tic-tac-toe strategy.</strong> It's unbeatable, but predictable. A minimax search would prove optimal play without hand-written rules.</li>
+  </ul>
+
+  <h2 id="source"><span class="num">06</span>About the source</h2>
+  <p>
+    This is graded coursework, so the repository is private. It has 103 commits from September to December
+    2026, each tagged as a working, cleanup or in-progress save. I'm happy to walk through the code in an
+    interview or share access on request: <a href="mailto:ssimran2053@gmail.com">ssimran2053@gmail.com</a>.
+  </p>
+
+  <nav class="pager" aria-label="More projects">
+    <a class="prev" href="prodigy-connect.html"><small>← Previous</small>Prodigy Connect</a>
+    <a class="next" href="model-access-gateway.html"><small>Next · back to the start →</small>Model Access Gateway</a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    Simranpal Singh · <a href="../index.html">Portfolio home</a> · <a href="https://github.com/ssimran2053">GitHub</a>
+    <div class="eof">FIN → ACK · connection closed gracefully</div>
+  </div>
+</footer>
+<div class="txbar" aria-hidden="true"><span>reading</span><span class="rail"><span id="tx-fill"></span></span><span id="tx-label">TX 00%</span></div>
+</body>
+</html>
