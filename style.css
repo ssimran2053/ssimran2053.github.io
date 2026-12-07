@@ -530,3 +530,11 @@ figure.shots figcaption { grid-column: 1 / -1; }
 .term { background: #05080b; border: 1px solid #2b3d51; border-radius: 10px; padding: 14px 16px; height: 380px; overflow-y: auto; font: 0.86rem/1.45 var(--mono); color: #d6e2ee; white-space: pre-wrap; word-break: break-word; cursor: text; }
 .term-in { font: inherit; color: #3ddc97; background: transparent; border: 0; outline: none; padding: 0; width: 8ch; caret-color: #3ddc97; }
 @media (max-width: 640px) { .ttt-panel { grid-template-columns: 1fr; } .term { height: 320px; font-size: 0.78rem; } }
+
+/* Game of Life: real recording beside the browser redraw */
+.gol-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.gol-pair video, .gol-pair .gol-frame { display: block; width: 100%; height: auto; aspect-ratio: 698 / 608; border-radius: 12px; border: 1px solid var(--border); background: #000; }
+.gol-cap { font-size: 0.88rem; color: #9aa7b4; margin: 8px 0 0; }
+.gol-pair figcaption { grid-column: 1 / -1; }
+@media (max-width: 640px) { .gol-pair { grid-template-columns: 1fr; } }
+.thumb .thumb-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }

@@ -221,3 +221,10 @@ if (typeof module !== "undefined") module.exports = { golStep };
     window.addEventListener("resize", draw);
   });
 })();
+
+/* ---------- 9. Respect reduced motion for autoplaying videos ---------- */
+(() => {
+  if (typeof document === "undefined") return;
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll("video[autoplay]").forEach(v => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });
+})();

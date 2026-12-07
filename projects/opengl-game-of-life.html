@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <script src="../main.js?v=2" defer></script>
 </head>
 <body class="has-tx">
 <header>
@@ -45,16 +45,22 @@
     <div><dt>Source</dt><dd>Private repository (graded coursework)</dd></div>
   </dl>
 
-  <figure>
-    <div class="gol-frame">
-      <canvas class="gol" width="760" height="500" role="img" aria-label="Animation: Conway's Game of Life on a 16 by 16 grid of colored tiles on black, starting from gol_input_1.txt and settling into a six-cell beehive." data-gol="0001101101110101/0001000101001110/0111001000001000/1010000011001110/1101110001011101/0001001100010010/0100101000101000/0100000000001011/1010010111111110/0111100101010001/0010101101001000/0000001000011001/1001001000100000/0100001100010001/0110111001000000/0101001010010101"></canvas>
-      <span class="gol-gen">gen 0 · 102 alive</span>
+  <figure class="gol-pair">
+    <div>
+      <video src="../img/csc133-gol.mp4" poster="../img/csc133-gol-poster.webp" width="698" height="608" autoplay muted loop playsinline aria-label="Screen recording of my Java OpenGL program running Conway's Game of Life on my Mac: colored tiles on black change each generation until a six-cell beehive remains."></video>
+      <p class="gol-cap"><b>Recorded on my Mac.</b> The real OpenGL window, one generation every 300 ms.</p>
+    </div>
+    <div>
+      <div class="gol-frame">
+        <canvas class="gol" width="698" height="608" role="img" aria-label="Animation: Conway's Game of Life on a 16 by 16 grid of colored tiles on black, starting from gol_input_1.txt and settling into a six-cell beehive." data-gol="0001101101110101/0001000101001110/0111001000001000/1010000011001110/1101110001011101/0001001100010010/0100101000101000/0100000000001011/1010010111111110/0111100101010001/0010101101001000/0000001000011001/1001001000100000/0100001100010001/0110111001000000/0101001010010101"></canvas>
+        <span class="gol-gen">gen 0 · 102 alive</span>
+      </div>
+      <p class="gol-cap"><b>Running live in your browser.</b> Same input file, rules and timing, redrawn in JavaScript.</p>
     </div>
     <figcaption>
-      Redrawn in your browser, not a screenshot: same input file (<code>gol_input_1.txt</code>), same rules and
-      wrap-around edges, and the same 300 ms per generation as my Java version. I checked this animation
-      against my Java program's output for the first 61 generations and they match. It settles into a
-      six-cell "beehive" at generation 46.
+      I checked the browser version against my Java program's output for the first 61 generations and they
+      match. Both settle into a six-cell "beehive" at generation 46. Tile colors are random each run, as in the
+      Java version.
     </figcaption>
   </figure>
 
