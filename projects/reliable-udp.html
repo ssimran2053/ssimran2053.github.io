@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reliable UDP File Sender: Case Study | Simranpal Singh</title>
+  <meta name="description" content="Case study: a Java sliding-window sender with Jacobson/Karels RTO, Karn's rule and Reno-style congestion control, delivering files reliably over a lossy UDP proxy.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body class="has-tx">
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="../index.html">simranpal.singh</a>
+      <div class="links">
+        <a href="../index.html#projects">projects</a>
+        <a href="https://github.com/ssimran2053/reliable-udp-sender">source</a>
+        <a href="https://github.com/ssimran2053">github</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumb"><a href="../index.html#projects">← Projects</a> / Reliable File Transfer over UDP</p>
+  <p class="eyebrow">Case study · Computer Networks · Project 2</p>
+  <h1>Reliable File Transfer over UDP</h1>
+  <ul class="tags">
+    <li>Java 21</li><li>UDP sockets</li><li>Sliding window</li><li>Jacobson/Karels RTO</li>
+    <li>Karn's algorithm</li><li>Slow start &amp; AIMD</li><li>Fast retransmit</li><li>Two-thread shared state</li>
+  </ul>
+  <p class="lead">
+    UDP doesn't guarantee delivery, order or pacing. I wrote the protocol logic for a sender that
+    delivers a file byte-for-byte anyway, through a proxy that drops, delays, jitters and reorders
+    packets. The sender estimates round-trip time as it goes, decides when to retransmit, and adjusts
+    how much data it keeps in flight.
+  </p>
+  <dl class="facts">
+    <div><dt>Role</dt><dd>Solo developer</dd></div>
+    <div><dt>Course</dt><dd>CSC 138, Computer Networks</dd></div>
+    <div><dt>Term</dt><dd>Fall 2026</dd></div>
+    <div><dt>Language</dt><dd>Java 21</dd></div>
+  </dl>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/ssimran2053/reliable-udp-sender">View source on GitHub ↗</a>
+    <a class="btn" href="#evidence">Jump to results</a>
+  </div>
+
+  <div class="card toc">
+    <strong>On this page</strong>
+    <ol>
+      <li><a href="#problem">Problem and what I built</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#decisions">Design decisions and tradeoffs</a></li>
+      <li><a href="#verification">Verification</a></li>
+      <li><a href="#diagnosis">Diagnosing an anomaly: why jitter hurt more than loss</a></li>
+      <li><a href="#evidence">Results</a></li>
+      <li><a href="#next">Limitations and what I'd improve</a></li>
+      <li><a href="#run">Run it yourself</a></li>
+    </ol>
+  </div>
+
+  <h2 id="problem"><span class="num">01</span>Problem and what I built</h2>
+  <p>
+    The sender splits a file into 1,000-byte segments and announces the transfer with a <code>BEGIN</code>
+    message that carries the segment count and an MD5 of the file. It then streams <code>DATA</code>
+    segments to a proxy, which forwards them to a receiver. The receiver returns <strong>cumulative ACKs</strong>
+    ("I have everything through segment <em>n</em>") and keeps only in-order data. The transfer passes only
+    if the reassembled file matches the original exactly.
+  </p>
+  <p>Four things make this harder than it looks:</p>
+  <ul>
+    <li><strong>Silence is ambiguous.</strong> A missing ACK could mean the data was lost, the ACK was lost, or the packet is just slow. Retransmitting too early wastes bandwidth, and waiting too long stalls the transfer.</li>
+    <li><strong>The RTT isn't known ahead of time</strong> and changes during the run, so the timeout has to adapt.</li>
+    <li><strong>The sender has to pace itself.</strong> Sending a full window into a lossy path makes things worse, so the window has to grow and shrink with feedback.</li>
+    <li><strong>Two threads share the state.</strong> The send loop and the ACK reader both change the window, timer and RTT estimate.</li>
+  </ul>
+
+  <div class="callout">
+    <p>
+      <strong>What I built vs. what was provided.</strong> This was Project 2 in CSC 138 (Computer Networks).
+      I implemented the sender's protocol decisions in <code>sender.java</code>: the send-loop timer check,
+      window filling, ACK classification, advancing and duplicate ACK handling, fast retransmit, timeout
+      handling, congestion window growth, and RTT/RTO estimation. The course provided the receiver, the
+      impairment proxy, the test harness, and the parts of the sender that do socket I/O, run the ACK-reader
+      thread, place the lock and sleep, and format log lines.
+    </p>
+  </div>
+
+  <h2 id="architecture"><span class="num">02</span>Architecture</h2>
+  <p>
+    Two threads share one window state, guarded by a single lock (<code>stateLock</code>). The <strong>main
+    thread</strong> wakes every 1–10 ms. It checks whether the retransmission timer has expired, sends any
+    segments the window allows, and then sleeps until the timer deadline (at most 10 ms). The <strong>ACK
+    reader thread</strong> blocks on the socket. It filters out packets that aren't from the proxy or aren't
+    for this transfer, then hands each ACK number to <code>handleAck</code> while holding the lock.
+  </p>
+
+  <figure>
+    <svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two threads share window state under one lock: the send loop handles timeouts and fills the window; the ACK reader classifies ACKs.">
+      <style>
+        .b{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}
+        .s{fill:#0f2233;stroke:#6cb6ff;stroke-width:1.5}
+        .t{font:14px 'Space Grotesk',system-ui,sans-serif;fill:#e6edf3}
+        .m{font:12px 'Space Grotesk',system-ui,sans-serif;fill:#9aa7b4}
+        .h{font:600 14px 'Space Grotesk',system-ui,sans-serif;fill:#e6edf3}
+        .a{stroke:#8b98a5;stroke-width:1.5;fill:none;marker-end:url(#ar)}
+      </style>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8b98a5"/></marker></defs>
+      <rect class="b" x="20" y="30" width="210" height="200" rx="8"/>
+      <text class="h" x="36" y="56">Main thread (send loop)</text>
+      <text class="t" x="36" y="88">1. timer expired?</text>
+      <text class="m" x="52" y="106">→ handleTimeout()</text>
+      <text class="t" x="36" y="136">2. fillWindow()</text>
+      <text class="m" x="52" y="154">send until window is full</text>
+      <text class="t" x="36" y="184">3. sleep 1–10 ms</text>
+      <text class="m" x="52" y="202">(until timer deadline)</text>
+
+      <rect class="s" x="275" y="45" width="210" height="170" rx="8"/>
+      <text class="h" x="291" y="70">Shared state (stateLock)</text>
+      <text class="m" x="291" y="96">base, nextSeqNum</text>
+      <text class="m" x="291" y="116">cwnd, ssthresh, ack credits</text>
+      <text class="m" x="291" y="136">dup-ACK count, fast-rtx guard</text>
+      <text class="m" x="291" y="156">timer start, RTO</text>
+      <text class="m" x="291" y="176">SRTT, RTTVAR</text>
+      <text class="m" x="291" y="196">per-segment send time, rtx flag</text>
+
+      <rect class="b" x="530" y="30" width="210" height="200" rx="8"/>
+      <text class="h" x="546" y="56">ACK reader thread</text>
+      <text class="t" x="546" y="88">receive (100 ms poll)</text>
+      <text class="m" x="562" y="106">drop if wrong source / id</text>
+      <text class="t" x="546" y="136">handleAck(n)</text>
+      <text class="m" x="562" y="154">base ≤ n &lt; next → advance</text>
+      <text class="m" x="562" y="172">n = base−1 → duplicate</text>
+      <text class="m" x="562" y="190">anything else → ignore</text>
+
+      <path class="a" d="M230 130 H272"/>
+      <path class="a" d="M528 130 H488"/>
+      <text class="m" x="20" y="258">UDP: sender ⇄ proxy (loss / delay / jitter / reorder) ⇄ receiver (in-order only, cumulative ACKs)</text>
+    </svg>
+    <figcaption>Both threads mutate the same window state, and every change happens while holding <code>stateLock</code>.</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sliding window: acknowledged segments, in-flight segments from base to nextSeqNum, usable window up to base plus min(cwnd, maxWindow), and not-yet-sendable segments.">
+      <style>
+        .t{font:12px 'Space Grotesk',system-ui,sans-serif;fill:#e6edf3}
+        .k{font:600 12px ui-monospace,monospace;fill:#3ddc97}
+      </style>
+      <g>
+        <rect x="20"  y="40" width="40" height="36" fill="#1f5a43" stroke="#3a4a5c"/><rect x="60"  y="40" width="40" height="36" fill="#1f5a43" stroke="#3a4a5c"/><rect x="100" y="40" width="40" height="36" fill="#1f5a43" stroke="#3a4a5c"/>
+        <rect x="140" y="40" width="40" height="36" fill="#6b5320" stroke="#3a4a5c"/><rect x="180" y="40" width="40" height="36" fill="#6b5320" stroke="#3a4a5c"/><rect x="220" y="40" width="40" height="36" fill="#6b5320" stroke="#3a4a5c"/><rect x="260" y="40" width="40" height="36" fill="#6b5320" stroke="#3a4a5c"/>
+        <rect x="300" y="40" width="40" height="36" fill="#1b3a5c" stroke="#3a4a5c"/><rect x="340" y="40" width="40" height="36" fill="#1b3a5c" stroke="#3a4a5c"/>
+        <rect x="380" y="40" width="40" height="36" fill="#1a222c" stroke="#3a4a5c"/><rect x="420" y="40" width="40" height="36" fill="#1a222c" stroke="#3a4a5c"/><rect x="460" y="40" width="40" height="36" fill="#1a222c" stroke="#3a4a5c"/>
+      </g>
+      <text class="k" x="140" y="30">base</text>
+      <text class="k" x="300" y="30">nextSeqNum</text>
+      <text class="k" x="380" y="104">base + min(cwnd, maxWindow)</text>
+      <text class="t" x="20" y="100">acked</text>
+      <text class="t" x="150" y="100">in flight (timer covers base)</text>
+      <text class="t" x="20" y="134">Green: acknowledged · Yellow: sent, not yet ACKed · Blue: may send now · Gray: must wait for ACKs or a larger cwnd</text>
+      <text class="t" x="530" y="64">cwnd = 6 here</text>
+    </svg>
+    <figcaption>The window: <code>fillWindow</code> keeps sending until <code>nextSeqNum</code> reaches <code>base + min(cwnd, maxWindow)</code>.</figcaption>
+  </figure>
+
+  <h2 id="decisions"><span class="num">03</span>Design decisions and tradeoffs</h2>
+
+  <h3>Classifying ACKs with cumulative semantics</h3>
+  <p>
+    An ACK <code>n</code> with <code>base ≤ n &lt; nextSeqNum</code> acknowledges everything through <code>n</code>,
+    so the window slides by <code>n − base + 1</code> segments at once. An ACK equal to <code>base − 1</code> while
+    data is outstanding is a <strong>duplicate</strong>: the receiver got something later but is still missing
+    <code>base</code>. Every other ACK (stale, or for data never sent) is ignored. These rules mean a lost ACK
+    usually costs nothing, because the next cumulative ACK covers it. In my tests, 20% ACK loss caused
+    zero retransmissions.
+  </p>
+
+  <h3>Adaptive timeout: Jacobson/Karels</h3>
+  <p>
+    Each valid RTT sample updates a smoothed RTT and a mean deviation, with α = 1/8 and β = 1/4, and the RTO is
+    set to <code>SRTT + 4·RTTVAR</code>, clamped to [100 ms, 60 s]. The first sample seeds
+    <code>RTTVAR = sample / 2</code>, so the initial RTO starts out cautious. After a
+    few steady samples the RTO tightens. In one trace it fell from 169 ms to 122 ms as the
+    deviation settled. Each timeout <strong>doubles</strong> the RTO (exponential backoff), so a congested
+    path isn't flooded with retransmissions.
+  </p>
+<pre><code>if (estimatedRttMs == null) {             <span class="dim">// first sample seeds the estimator</span>
+    estimatedRttMs = sampleMs;
+    deviationMs    = sampleMs / 2.0;
+} else {
+    double error  = Math.abs(sampleMs - estimatedRttMs);
+    deviationMs    = (1 - BETA)  * deviationMs    + BETA  * error;     <span class="dim">// uses the OLD estimate</span>
+    estimatedRttMs = (1 - ALPHA) * estimatedRttMs + ALPHA * sampleMs;
+}
+rtoMs = clamp(estimatedRttMs + 4.0 * deviationMs, MIN_RTO_MS, MAX_RTO_MS);</code></pre>
+  <p>
+    The order of the two updates matters. The deviation has to measure the error against the
+    <em>previous</em> estimate, so it's computed before SRTT moves.
+  </p>
+
+  <h3>Karn's rule: refusing ambiguous samples</h3>
+  <p>
+    If a segment was ever retransmitted, its ACK can't tell me which copy arrived, so timing it would
+    corrupt the estimate. Every segment carries a <strong>sticky</strong> <code>retransmitted</code> flag. When an
+    advancing ACK names a segment with that flag set, the window still advances, but no RTT sample is taken.
+    You can see this in the trace: <code>ACK ack=1</code> has no <code>rtt=</code> field right after segment 1 was resent.
+  </p>
+
+  <h3>Congestion control: slow start, AIMD, fast retransmit</h3>
+  <ul>
+    <li><strong>Slow start.</strong> <code>cwnd</code> grows by one segment per newly acknowledged segment while <code>cwnd &lt; ssthresh</code>, which roughly doubles it every RTT.</li>
+    <li><strong>Congestion avoidance.</strong> Above <code>ssthresh</code>, each acknowledged segment earns one "credit." When the credits reach <code>cwnd</code>, the window grows by one, which works out to about +1 segment per RTT. Keeping whole-segment credits avoids fractional windows, and it stays correct when one cumulative ACK covers several segments.</li>
+    <li><strong>Fast retransmit.</strong> On the <em>third</em> duplicate ACK, the sender halves <code>ssthresh</code> (minimum 2), sets <code>cwnd</code> to it, and resends only <code>base</code>, without waiting for the timer. A guard (<code>fastRetransmittedBase</code>) makes sure this fires <strong>at most once per base</strong>. Without it, the 4th, 5th and 6th duplicates would keep cutting the window for the same loss.</li>
+    <li><strong>Timeout.</strong> This is the stronger signal of congestion. <code>ssthresh</code> is halved, <code>cwnd</code> drops to 1, the RTO doubles, and every outstanding segment is resent. The receiver keeps only in-order data, so anything after a hole has already been thrown away.</li>
+  </ul>
+<pre><code>if (duplicateAckCount == 3 &amp;&amp; fastRetransmittedBase != base) {
+    fastRetransmittedBase = base;               <span class="dim">// one fast retransmit per hole</span>
+    ssthresh = Math.max(cwnd / 2, 2);
+    cwnd     = Math.min(ssthresh, config.maxWindow());
+    caAckCredits = 0;
+    retransmit(base, "fast_retransmit", now);
+    timerStartedNanos = now;                    <span class="dim">// restart timer for the resent base</span>
+}</code></pre>
+
+  <h3>Timer management</h3>
+  <p>
+    There is one timer, and it always covers the oldest unacknowledged segment. It starts when a send turns
+    an empty pipe into a non-empty one, restarts whenever <code>base</code> advances and data is still in
+    flight, and stops when everything is acknowledged. The send loop sleeps exactly until the timer's
+    deadline (clamped to 1–10 ms), so a timeout is caught within about a millisecond without busy-waiting.
+  </p>
+
+  <h2 id="verification"><span class="num">04</span>Verification</h2>
+  <p>
+    Each test starts a fresh receiver and impairment proxy, sends a file through the proxy, and passes only if
+    <code>cmp</code> confirms the received bytes are identical to the original. I ran:
+  </p>
+  <ul>
+    <li><strong>Edge-case file sizes:</strong> 0 bytes (only <code>BEGIN</code>/<code>END</code>, no ACK thread), 777 bytes (one short segment), 1,001 bytes (a full segment plus a 1-byte tail), 8 KB, and 48 KB.</li>
+    <li><strong>Targeted faults:</strong> <code>--drop-data-once 1</code>, which forces exactly one timeout so I could check RTO doubling, the <code>cwnd</code> reset, and Karn's rule line by line in the trace.</li>
+    <li><strong>Random impairment:</strong> 10% DATA loss, 20% ACK loss, and 10 ms jitter with 20% reordering.</li>
+    <li><strong>Window limits:</strong> <code>--max-window 1</code> (stop-and-wait) up to 32, to confirm the cap holds and that a bigger window really helps.</li>
+  </ul>
+  <p>All runs delivered the file intact. The trace below is the fast-retransmit path under 10% loss:</p>
+<pre><code>CWND cwnd=6 ssthresh=64 phase=slow_start
+SEND seq=7 size=1000
+SEND seq=8 size=1000
+SEND seq=9 size=1000
+SEND seq=10 size=1000
+DUP_ACK ack=4 count=1
+DUP_ACK ack=4 count=2
+<span class="hl">DUP_ACK ack=4 count=3
+FAST_RETRANSMIT seq=5</span>
+CWND cwnd=3 ssthresh=3 phase=congestion_avoidance
+RESEND seq=5 reason=fast_retransmit
+DUP_ACK ack=4 count=4                <span class="dim">← guard: no second window cut</span>
+DUP_ACK ack=4 count=5
+<span class="hl">ACK ack=5                            ← partial ACK: segment 6 was also lost</span>
+TIMEOUT base=6 resending=5 rto_before=108.850 rto_after=217.701
+CWND cwnd=1 ssthresh=2 phase=slow_start</code></pre>
+
+  <h2 id="diagnosis"><span class="num">05</span>Diagnosing an anomaly: why jitter hurt more than loss</h2>
+  <p>
+    The results table had a number that didn't fit. With <strong>10 ms of jitter and 20% reordering</strong>
+    and no packet loss at all, the transfer needed 37 retransmissions and 12 timeouts. That's worse than
+    <strong>10% random loss</strong> (24 retransmissions, 6 timeouts). Reordering shouldn't cost more than
+    actually losing packets, so I went through the trace to find out why:
+  </p>
+<pre><code>ACK ack=5 rtt=48.007
+SEND seq=11 size=1000
+SEND seq=12 size=1000
+DUP_ACK ack=5 count=1               <span class="dim">← segment 6 was delayed, 7.. arrived first</span>
+DUP_ACK ack=5 count=2
+DUP_ACK ack=5 count=3
+FAST_RETRANSMIT seq=6               <span class="dim">← spurious: 6 wasn't lost, just late</span>
+CWND cwnd=3 ssthresh=3 phase=congestion_avoidance
+DUP_ACK ack=5 count=6
+ACK ack=6                           <span class="dim">← but only 6; 7–12 were discarded</span>
+TIMEOUT base=7 resending=6 rto_before=100.000 rto_after=200.000</code></pre>
+  <p>
+    There are two causes, one on each side. The provided <strong>receiver keeps only in-order data</strong>
+    (Go-Back-N), so when segment 6 shows up late, segments 7–12 that arrived before it have already been thrown
+    away. On the sender side, three duplicate ACKs look exactly like a loss, so the sender cuts its window for
+    a segment that was only delayed. Then, because the ACK for 6 doesn't cover 7–12, the sender can't
+    recover until a full timeout. The RTO had also tightened to its 100 ms floor, so under jitter the
+    timeouts came fast and backed off repeatedly.
+  </p>
+  <p>
+    So the sender is behaving as designed, and what the test exposes is the cost of the protocol
+    combination: cumulative ACKs plus a discarding receiver turn every reordering into a loss event.
+    This also shows why real TCP receivers buffer out-of-order data and why SACK exists.
+  </p>
+
+  <h2 id="evidence"><span class="num">06</span>Results</h2>
+  <p>48,000-byte file (48 segments), 15 ms one-way proxy delay, max window 8 unless noted. All runs passed the byte-for-byte check.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Condition</th><th class="num">Retransmits</th><th class="num">Dup ACKs</th><th class="num">Timeouts</th><th class="num">Final cwnd</th><th class="num">Time (ms)</th></tr></thead>
+    <tbody>
+      <tr><td>Clean</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">8</td><td class="num">468</td></tr>
+      <tr><td>Clean, max window 32</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">32</td><td class="num">338</td></tr>
+      <tr><td>20% ACK loss</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">8</td><td class="num">422</td></tr>
+      <tr><td>10% DATA loss</td><td class="num">24</td><td class="num">17</td><td class="num">6</td><td class="num">3</td><td class="num">1,963</td></tr>
+      <tr><td>10 ms jitter + 20% reorder</td><td class="num">37</td><td class="num">28</td><td class="num">12</td><td class="num">4</td><td class="num">3,349</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    Increasing the window cap from 8 to 32 cut the clean transfer time by about 28%, because more data stays in
+    flight per RTT. Cumulative ACKs made ACK loss free. Random DATA loss roughly quadrupled transfer time, and most
+    of that came from timeouts rather than fast retransmits. The next section explains why.
+  </p>
+  <p>Full traces for each run are in the repo's <a href="https://github.com/ssimran2053/reliable-udp-sender/tree/main/sample-logs"><code>sample-logs/</code></a> folder.</p>
+
+  <h2 id="next"><span class="num">07</span>Limitations and what I'd improve</h2>
+  <ul>
+    <li>
+      <strong>Partial ACKs fall through to a timeout.</strong> When two segments in one window are lost,
+      fast retransmit fixes the first, but the partial ACK that follows (<code>ack=5</code> above) doesn't
+      trigger a resend of the next hole. The sender waits a full RTO with <code>cwnd</code> reset to 1. Adding
+      <strong>NewReno</strong>-style partial-ACK handling (resend the new <code>base</code> right away and stay
+      in recovery) would turn most of those timeouts into one-RTT repairs.
+    </li>
+    <li>
+      <strong>A timeout resends the whole window.</strong> That's correct for this receiver, which discards
+      out-of-order data. With a buffering receiver and selective ACKs, the sender could resend only the
+      missing segments.
+    </li>
+    <li>
+      <strong>A fixed duplicate-ACK threshold of 3 is fragile under reordering</strong>, as the jitter run showed.
+      Adapting the threshold, or using a time-based loss detector like RACK, would avoid spurious window cuts.
+    </li>
+    <li>
+      <strong>One coarse lock.</strong> A single <code>stateLock</code> keeps the reasoning simple and is fine at this
+      scale. A higher-rate sender would want a lock-free ACK queue that the send loop drains.
+    </li>
+  </ul>
+  <h2 id="run"><span class="num">08</span>Run it yourself</h2>
+  <p class="req"><b>needs</b> Java 21 and Bash</p>
+<pre class="cmd"><code>git clone https://github.com/ssimran2053/reliable-udp-sender.git
+cd reliable-udp-sender
+bash test-transfer.sh testdata/long.bin --delay-ms 15                  # clean path
+bash test-transfer.sh testdata/medium.bin --delay-ms 15 --drop-data-once 1
+bash test-transfer.sh testdata/long.bin --delay-ms 15 --data-loss 10   # 10% loss</code></pre>
+  <p>Each run starts a fresh receiver and proxy and prints <code>PASS</code> only if the received file matches byte for byte. The full sender trace is in the temp folder it prints.</p>
+
+  <nav class="pager" aria-label="More projects">
+    <a class="prev" href="model-access-gateway.html"><small>← Previous · Project 1</small>Model Access Gateway</a>
+    <a class="next" href="routing-controller.html"><small>Next · Project 3 →</small>Link-State Routing Controller</a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    Simranpal Singh · <a href="../index.html">Portfolio home</a> · <a href="https://github.com/ssimran2053/reliable-udp-sender">Source</a> · <a href="https://github.com/ssimran2053">GitHub</a>
+    <div class="eof">FIN → ACK · connection closed gracefully</div>
+  </div>
+</footer>
+<div class="txbar" aria-hidden="true"><span>reading</span><span class="rail"><span id="tx-fill"></span></span><span id="tx-label">TX 00%</span></div>
+</body>
+</html>

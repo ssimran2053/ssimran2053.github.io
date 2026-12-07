@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShiftReady: Project | Simranpal Singh</title>
+  <meta name="description" content="ShiftReady: a solo prototype early warning for hospital workforce readiness. Next.js, TypeScript, Postgres and a Claude model, with 1,417 automated tests and a 10-seed synthetic back-test.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body class="has-tx">
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="../index.html">simranpal.singh</a>
+      <div class="links">
+        <a href="../index.html#web">projects</a>
+        <a href="https://shiftready-mauve.vercel.app">live demo</a>
+        <a href="https://github.com/ssimran2053/shiftready">source</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumb"><a href="../index.html#web">← Projects</a> / ShiftReady</p>
+  <p class="eyebrow">Project · Future Health Digital Innovation Challenge · Challenge 06</p>
+  <h1>ShiftReady</h1>
+  <ul class="chips">
+    <li>Next.js 16</li><li>TypeScript</li><li>React 19</li><li>Postgres (Supabase)</li><li>Claude API</li><li>Zod</li><li>Vitest</li><li>Vercel</li>
+  </ul>
+  <p class="lead">
+    A prototype early warning for hospital workforce readiness. New nurses practice a typed patient hand-off on a
+    synthetic chart, and a unit nurse educator is alerted when many of them miss the same critical cue, so the
+    educator can decide what to review.
+  </p>
+  <dl class="facts">
+    <div><dt>Role</dt><dd>Solo: design, build, deploy</dd></div>
+    <div><dt>Event</dt><dd>Future Health Digital Innovation Challenge</dd></div>
+    <div><dt>Built</dt><dd>Nov 2026 (specs in Oct)</dd></div>
+    <div><dt>Status</dt><dd>Prototype, live demo</dd></div>
+  </dl>
+  <div class="actions">
+    <a class="btn primary" href="https://shiftready-mauve.vercel.app">Open the live demo ↗</a>
+    <a class="btn" href="https://github.com/ssimran2053/shiftready">Source on GitHub ↗</a>
+    <a class="btn" href="https://youtu.be/uPHFjbYAt80">Demo video (2:53) ↗</a>
+  </div>
+
+  <figure>
+    <div class="shot"><img src="../img/shiftready.webp" width="960" height="540" alt="ShiftReady sign-in screen: 'Hand-off practice. Unit early warning.' with buttons to continue as a guest learner or a guest educator."></div>
+    <figcaption>The live demo's entry screen. Judges and visitors can continue as a guest learner or a guest educator, with no account needed.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <p>
+      <strong>Training prototype, not a clinical tool.</strong> Every patient chart, learner record and incident report
+      in the demo is synthetic, and the clinical content has not been clinically reviewed. I built ShiftReady solo,
+      with AI coding assistance.
+    </p>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><b>1,417</b><span>automated tests passing on a fresh clone (Vitest, Dec 7)</span></div>
+    <div class="tile"><b>236</b><span>commits, Nov 9 to Nov 19</span></div>
+    <div class="tile"><b>10</b><span>seeds in the synthetic back-test</span></div>
+    <div class="tile"><b>0.07</b><span>false Alerts per 26 control unit-weeks (target ≤ 1)</span></div>
+  </div>
+
+  <h2 id="problem"><span class="num">01</span>The problem</h2>
+  <p>
+    The challenge asked for an early warning for workforce health. ShiftReady looks for one pattern: several new
+    nurses on the same unit missing the same critical cue in practice, while incident reports in that area also rise.
+    When both happen, the unit's nurse educator should hear about it and decide what to review. It does this without
+    ranking or grading anyone, and it hides any group too small to stay anonymous.
+  </p>
+
+  <h2 id="how"><span class="num">02</span>How it works</h2>
+  <figure>
+    <svg viewBox="0 0 760 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flow: practice a typed hand-off, a Claude model scores it and code checks the result, the unit rule combines practice misses with incident reports, an Alert is explained, and an educator drafts and approves a huddle.">
+      <style>
+        .b{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}.s{fill:#0f2233;stroke:#6cb6ff;stroke-width:1.5}.r{fill:#2a1a0c;stroke:#ffb547;stroke-width:1.5}
+        .t{font:600 13px 'Space Grotesk',system-ui,sans-serif;fill:#e6edf3}.m{font:11px 'JetBrains Mono',monospace;fill:#9aa7b4}
+        .a{stroke:#8b98a5;stroke-width:1.5;fill:none;marker-end:url(#ar6)}
+      </style>
+      <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8b98a5"/></marker></defs>
+      <rect class="b" x="10" y="40" width="130" height="70" rx="8"/><text class="t" x="24" y="66">1 · Practice</text><text class="m" x="24" y="86">typed hand-off</text><text class="m" x="24" y="100">on Bed 12</text>
+      <rect class="s" x="160" y="40" width="130" height="70" rx="8"/><text class="t" x="174" y="66">2 · Scoring</text><text class="m" x="174" y="86">Claude reads it,</text><text class="m" x="174" y="100">code checks it</text>
+      <rect class="b" x="310" y="40" width="130" height="70" rx="8"/><text class="t" x="324" y="66">3 · Unit rule</text><text class="m" x="324" y="86">misses + incidents</text><text class="m" x="324" y="100">vs 8-week baseline</text>
+      <rect class="r" x="460" y="40" width="130" height="70" rx="8"/><text class="t" x="474" y="66">4 · Alert</text><text class="m" x="474" y="86">signals, weeks,</text><text class="m" x="474" y="100">baseline, threshold</text>
+      <rect class="b" x="610" y="40" width="140" height="70" rx="8"/><text class="t" x="624" y="66">5 · Response</text><text class="m" x="624" y="86">draft huddle,</text><text class="m" x="624" y="100">edit, approve</text>
+      <path class="a" d="M140 75H158"/><path class="a" d="M290 75H308"/><path class="a" d="M440 75H458"/><path class="a" d="M590 75H608"/>
+      <text class="m" x="10" y="146">One signal alone = a quiet Watch. Two signals in the same cue family within 7 days = an Alert.</text>
+    </svg>
+    <figcaption>From one learner's practice to a unit-level response.</figcaption>
+  </figure>
+  <ol>
+    <li><strong>Practice.</strong> A new nurse reads a synthetic patient chart, built from a hand-made synthetic FHIR R4 bundle, and types a hand-off, either in one free-text box or in four SBAR sections. The text is saved and locked.</li>
+    <li><strong>Scoring.</strong> A Claude model reads the hand-off against a list of key items. Then <em>code</em> checks every quote against the learner's own text, sets confidence tiers and applies dependency rules. Results are counts, like "8 of 11 key items covered." There is never a grade or a single score.</li>
+    <li><strong>Early warning.</strong> For each unit, a fixed rule combines two kinds of signal: practice misses on critical cues, and incident reports compared with an eight-week baseline.</li>
+    <li><strong>Explanation.</strong> Every Alert shows its evidence: the signals, weeks, baseline, threshold and rule version.</li>
+    <li><strong>Response.</strong> From an Alert, an educator can have a Claude model draft a short pre-shift huddle, then edit and approve it.</li>
+  </ol>
+
+  <h2 id="decisions"><span class="num">03</span>Design decisions</h2>
+  <h3>The model drafts, code decides</h3>
+  <p>
+    A language model can misquote or invent things. So the model never has the last word: every quote it cites must
+    actually appear in the learner's text, confidence tiers and dependency rules are applied by code, and the warning
+    rule itself is plain, fixed logic with a version number, not a model.
+  </p>
+  <h3>Privacy built into the views</h3>
+  <p>
+    The early-warning views show no individual data. Groups under 10 are suppressed, percentages are rounded, and the
+    views are labeled as not for employment, evaluation or disciplinary use.
+  </p>
+  <h3>A public demo that's safe to leave running</h3>
+  <p>
+    Judges needed to try it without signing up, so I built guest access: a signed per-role cookie, a notice to read
+    before entering, server-side role and unit checks, a 60-per-hour rate limit, and a small daily budget for model
+    calls. When the budget runs out, the page says scoring is paused and the hand-off is still saved. Optional demo
+    accounts let a visitor come back to saved work.
+  </p>
+
+  <h2 id="results"><span class="num">04</span>Results: an honest back-test</h2>
+  <p>
+    I wrote a back-test harness that generates synthetic unit timelines with a hidden truth, replays them week by week
+    through the warning rule, and scores how it did. Across 10 seeds:
+  </p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Measure</th><th class="num">10-seed mean</th><th>Target</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td>Sensitivity</td><td class="num">33%</td><td>at least 80%</td><td>Missed</td></tr>
+      <tr><td>Positive predictive value</td><td class="num">25%</td><td>at least 60%</td><td>Missed</td></tr>
+      <tr><td>False Alerts per 26 control unit-weeks</td><td class="num">0.07</td><td>at most 1</td><td>Met</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    The rule is cautious: it almost never raises a false alarm, but it misses most real problems. The diagnostics show
+    why. In 56 of 67 missed units, at most one of the two required signals crossed its threshold before the event.
+    Requiring <em>two</em> signals keeps false Alerts rare but makes the rule slow. The generator and the rule also
+    share assumptions, so this tests the logic, not real-world prediction.
+  </p>
+
+  <h2 id="next"><span class="num">05</span>Limitations and what's next</h2>
+  <ul>
+    <li><strong>No clinical review.</strong> The scenarios and scoring keys need review by nurse educators before any real use.</li>
+    <li><strong>Scoring is only partly proven live.</strong> It's verified on test rows, but there are only two measured live scoring results.</li>
+    <li><strong>The rule misses too much.</strong> The back-test points to the two-signal requirement. Testing rule variants side by side with the locked rule is the next experiment.</li>
+    <li><strong>Planned features:</strong> a voice escalation call, policy Q&amp;A, and more patients beyond Bed 12.</li>
+  </ul>
+
+  <h2 id="run"><span class="num">06</span>Run it yourself</h2>
+  <p class="req"><b>needs</b> Node 22, pnpm and (for the full suite and the app) PostgreSQL 16</p>
+<pre class="cmd"><code>git clone https://github.com/ssimran2053/shiftready.git
+cd shiftready
+pnpm install
+pnpm vitest run tests/unit     # 1,034 unit tests, no database or API key needed
+
+# Full suite and the app need a local Postgres database
+createdb shiftready
+cp .env.example .env.local     # then set DATABASE_URL and SESSION_SECRET
+pnpm db:migrate
+pnpm seed                      # synthetic units, learners and incidents
+pnpm test                      # all 1,417 tests
+pnpm dev                       # http://localhost:3000</code></pre>
+  <p>Model scoring stays off locally (<code>MODEL_KILL_SWITCH=true</code> in the example file) unless you add your own Anthropic API key. Everything else, including the seeded 4-West Alert, works without one.</p>
+  <p class="sub-h">I re-ran these on a fresh clone on Dec 7, 2026: 1,034 unit tests with no database, then all 1,417 tests and the app against a local Postgres.</p>
+
+  <nav class="pager" aria-label="More projects">
+    <a class="prev" href="edge-policy-engine.html"><small>← Previous</small>Edge API Security Policy Engine</a>
+    <a class="next" href="prodigy-connect.html"><small>Next →</small>Prodigy Connect</a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    Simranpal Singh · <a href="../index.html">Portfolio home</a> · <a href="https://github.com/ssimran2053/shiftready">Source</a> · <a href="https://github.com/ssimran2053">GitHub</a>
+    <div class="eof">FIN → ACK · connection closed gracefully</div>
+  </div>
+</footer>
+<div class="txbar" aria-hidden="true"><span>reading</span><span class="rail"><span id="tx-fill"></span></span><span id="tx-label">TX 00%</span></div>
+</body>
+</html>

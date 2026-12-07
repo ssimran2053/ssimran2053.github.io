@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link-State Routing Controller: Case Study | Simranpal Singh</title>
+  <meta name="description" content="Case study: a Java routing controller that recomputes Dijkstra shortest paths on topology events and atomically publishes versioned forwarding tables.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body class="has-tx">
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="../index.html">simranpal.singh</a>
+      <div class="links">
+        <a href="../index.html#projects">projects</a>
+        <a href="https://github.com/ssimran2053/link-state-routing-controller">source</a>
+        <a href="https://github.com/ssimran2053">github</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumb"><a href="../index.html#projects">← Projects</a> / Link-State Routing Controller</p>
+  <p class="eyebrow">Case study · Computer Networks · Project 3</p>
+  <h1>Link-State Routing Controller</h1>
+  <ul class="tags">
+    <li>Java 21</li><li>Dijkstra</li><li>Forwarding tables</li><li>Atomic snapshot publishing</li>
+    <li>Virtual threads</li><li>JSON over TCP</li>
+  </ul>
+  <p class="lead">
+    When a link fails, every router's routes may change at once, and a client asking "how do I get from R1 to
+    R5?" mid-update must never get an answer mixed from the old and new topologies. I implemented the
+    controller logic that recomputes all routes on each topology event and publishes them as one
+    consistent, numbered generation.
+  </p>
+  <dl class="facts">
+    <div><dt>Role</dt><dd>Solo developer</dd></div>
+    <div><dt>Course</dt><dd>CSC 138, Computer Networks</dd></div>
+    <div><dt>Term</dt><dd>Fall 2026</dd></div>
+    <div><dt>Language</dt><dd>Java 21</dd></div>
+  </dl>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/ssimran2053/link-state-routing-controller">View source on GitHub ↗</a>
+  </div>
+
+  <h2><span class="num">01</span>Problem and what I built</h2>
+  <p>
+    The controller is a TCP service that speaks line-delimited JSON. Operators send <code>INIT</code> (the
+    nodes and weighted links), then <code>LINK_DOWN</code> and <code>LINK_UP</code> events as the network
+    changes. Clients send <code>QUERY</code> for specific routes or <code>SNAPSHOT</code> for every table.
+    Many clients can be connected at once on virtual threads, so reads can happen at the same moment as an
+    update.
+  </p>
+  <div class="callout">
+    <p>
+      <strong>What I built vs. what was provided.</strong> This was Project 3 in CSC 138 (Computer Networks).
+      I implemented <code>RoutingController.handle</code>, which covers event ordering, validation, recomputing
+      every router's routes, generation numbering, publication, and the timing audit. I also implemented
+      <code>ForwardingTableBuilder.build</code>, which turns a shortest-path tree into first-hop entries. The
+      course provided the TCP server, JSON parsing, the topology graph, the Dijkstra solver, the snapshot store,
+      and the tests.
+    </p>
+  </div>
+
+  <h2><span class="num">02</span>Architecture</h2>
+  <figure>
+    <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Event pipeline: validate and apply event, freeze graph snapshot, run Dijkstra from every router, build first-hop tables, publish generation atomically; readers read current snapshot.">
+      <style>
+        .b{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}
+        .s{fill:#0f2233;stroke:#6cb6ff;stroke-width:1.5}
+        .t{font:13px 'Space Grotesk',system-ui,sans-serif;fill:#e6edf3}
+        .m{font:11px 'Space Grotesk',system-ui,sans-serif;fill:#9aa7b4}
+        .a{stroke:#8b98a5;stroke-width:1.5;fill:none;marker-end:url(#ar2)}
+      </style>
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8b98a5"/></marker></defs>
+      <text class="m" x="20" y="24">synchronized handle(event): one event at a time, in order</text>
+      <rect class="b" x="20" y="36" width="128" height="62" rx="6"/><text class="t" x="32" y="62">Validate &amp;</text><text class="t" x="32" y="80">apply to graph</text>
+      <rect class="b" x="168" y="36" width="118" height="62" rx="6"/><text class="t" x="180" y="62">Freeze</text><text class="t" x="180" y="80">GraphSnapshot</text>
+      <rect class="b" x="306" y="36" width="128" height="62" rx="6"/><text class="t" x="318" y="62">Dijkstra from</text><text class="t" x="318" y="80">every router</text>
+      <rect class="b" x="454" y="36" width="128" height="62" rx="6"/><text class="t" x="466" y="62">Build first-hop</text><text class="t" x="466" y="80">tables</text>
+      <rect class="s" x="602" y="36" width="138" height="62" rx="6"/><text class="t" x="614" y="62">Publish gen N+1</text><text class="m" x="614" y="80">one reference swap</text>
+      <path class="a" d="M148 67H166"/><path class="a" d="M286 67H304"/><path class="a" d="M434 67H452"/><path class="a" d="M582 67H600"/>
+      <rect class="b" x="454" y="130" width="286" height="50" rx="6"/>
+      <text class="t" x="466" y="152">QUERY / SNAPSHOT (any thread)</text>
+      <text class="m" x="466" y="170">read current() once → answer from that generation</text>
+      <path class="a" d="M671 128V100"/>
+      <text class="m" x="20" y="130">Invalid event → exception before publish →</text>
+      <text class="m" x="20" y="146">ERROR reply; installed generation unchanged</text>
+    </svg>
+    <figcaption>Writers are serialized. Readers never wait on writers, and each reader sees exactly one complete generation.</figcaption>
+  </figure>
+
+  <h2><span class="num">03</span>Design decisions and tradeoffs</h2>
+  <h3>Build everything, then publish once</h3>
+  <p>
+    The controller builds a complete new set of tables, one per router, in a private map and only then
+    publishes them through a single <code>AtomicReference</code> swap. A reader that grabbed generation 4 keeps
+    a consistent view even if generation 5 is published while it's still answering. The tradeoff is that I
+    recompute every router on every event, which is <em>O(N · (E log V))</em>, instead of patching only the
+    affected routes. At this scale it takes well under a millisecond (the audit below shows about 0.27 ms of
+    compute for a link failure), and it's much easier to prove correct.
+  </p>
+
+  <h3>Serialize writers so stale results can't win</h3>
+  <p>
+    <code>handle</code> is <code>synchronized</code>, so topology events are applied and published strictly in
+    arrival order. If two events could be computed in parallel, a slow computation for an <em>older</em> event
+    could finish last and overwrite newer routes. The generation counter only advances <em>after</em> the
+    publish succeeds, so the counter and the visible tables always agree.
+  </p>
+
+  <h3>Reject before mutating</h3>
+  <p>
+    Bad input, such as a duplicate <code>INIT</code>, an event before <code>INIT</code>, an unknown link, or an
+    invalid cost, throws before anything is published, and the client gets an <code>ERROR</code>. The
+    <code>initialized</code> flag is set only <em>after</em> <code>graph.initialize()</code> succeeds, so a
+    malformed <code>INIT</code> doesn't leave the controller claiming a topology it never loaded.
+  </p>
+
+  <h3>From a predecessor tree to first hops</h3>
+  <p>
+    Dijkstra returns, for each destination, the node just before it on the shortest path. A router needs the
+    <em>opposite</em> end, which is the neighbor to send to first. For each destination, the builder walks
+    predecessors back until the next step would be the source, and the node it stops on is the first hop.
+    The source gets a self-route with cost 0, and destinations Dijkstra never reached get an explicit
+    <em>unreachable</em> entry rather than being left out, so a network partition shows up in the table. The
+    result is wrapped as unmodifiable so a published table can't be changed later.
+  </p>
+<pre><code>private static String firstHop(String source, String destination, Map&lt;String, String&gt; pred) {
+    String current = destination;
+    while (!pred.get(current).equals(source)) {   <span class="dim">// walk back toward the root</span>
+        current = pred.get(current);
+    }
+    return current;                                <span class="dim">// the neighbor of source on this path</span>
+}</code></pre>
+
+  <h2><span class="num">04</span>Verification</h2>
+  <p>
+    The builder's unit tests cover the self route, a direct neighbor, multi-hop paths, unreachable destinations,
+    complete destination sets, equal-cost tie-breaking, very large path costs, immutability of the result, and
+    rebuilding without leftover routes. The end-to-end simulator then drives a 5-router topology through link
+    failures, a <strong>partition</strong> (two failures that split the network), recovery, re-adding an
+    already-up link, and a batch of malformed messages, checking every router's table after each generation.
+  </p>
+<pre><code>9/9 cases passed
+
+PASS  initial tables (generation 1)
+PASS  generation 2: R4-R5 down
+PASS  generation 3: R2-R3 down        <span class="dim">← network partitioned</span>
+PASS  generation 4: R5-R4 up
+PASS  generation 5: R2-R3 up
+PASS  generation 6: R2-R3 up          <span class="dim">← redundant event still publishes cleanly</span>
+PASS  generation 7: R4-R5 up
+PASS  rejection preserves installed state
+TCP baseline, failure, partition, recovery, rejection, and framing: PASS</code></pre>
+  <p>Each event also emits an audit record with timestamps for each stage of the pipeline:</p>
+<pre><code>{"eventType":"LINK_DOWN","generation":2,
+ "acceptedNanos":118028403156,"computeStartedNanos":118028500168,
+ "computeFinishedNanos":118028774758,"publishedNanos":118028820913,"elapsedNanos":417757}</code></pre>
+  <p>
+    That's about 0.42 ms from accepting the event to publishing: roughly 0.10 ms applying the change, 0.27 ms
+    computing all routes, and 0.05 ms publishing.
+  </p>
+
+  <h2><span class="num">05</span>Limitations and what I'd improve</h2>
+  <ul>
+    <li><strong>Full recomputation.</strong> For large topologies, I'd recompute only the routers whose shortest-path trees use the changed link (incremental SPF).</li>
+    <li><strong>A slow event blocks later events.</strong> Coalescing bursts of link flaps into a single recomputation would reduce churn during instability.</li>
+    <li><strong>No history.</strong> Keeping the last few generations would let a client query "routes as of generation N," which is useful for debugging convergence.</li>
+  </ul>
+  <h2 id="run"><span class="num">06</span>Run it yourself</h2>
+  <p class="req"><b>needs</b> Java 21 and Python 3</p>
+<pre class="cmd"><code>git clone https://github.com/ssimran2053/link-state-routing-controller.git
+cd link-state-routing-controller
+javac --release 21 cpe.java ForwardingTests.java
+java ForwardingTests                        # 9 unit cases
+java --source 21 cpe.java 8080 &amp;            # start the controller
+python3 TopologySimulator.py --port 8080    # failure, partition, recovery</code></pre>
+  <p>Expected: <code>9/9 cases passed</code>, then <code>PASS</code> for every generation and the final framing check.</p>
+
+  <nav class="pager" aria-label="More projects">
+    <a class="prev" href="reliable-udp.html"><small>← Previous · Project 2</small>Reliable File Transfer over UDP</a>
+    <a class="next" href="edge-policy-engine.html"><small>Next · Project 4 →</small>Edge API Security Policy Engine</a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    Simranpal Singh · <a href="../index.html">Portfolio home</a> · <a href="https://github.com/ssimran2053/link-state-routing-controller">Source</a> · <a href="https://github.com/ssimran2053">GitHub</a>
+    <div class="eof">FIN → ACK · connection closed gracefully</div>
+  </div>
+</footer>
+<div class="txbar" aria-hidden="true"><span>reading</span><span class="rail"><span id="tx-fill"></span></span><span id="tx-label">TX 00%</span></div>
+</body>
+</html>

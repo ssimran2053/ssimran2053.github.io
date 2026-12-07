@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Access Gateway: Case Study | Simranpal Singh</title>
+  <meta name="description" content="Case study: a Java HTTP gateway that rate-limits callers by tier using RFC 868 Time, WHOIS and Redis RESP2 clients, with concurrent backend calls on virtual threads.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body class="has-tx">
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="../index.html">simranpal.singh</a>
+      <div class="links">
+        <a href="../index.html#projects">projects</a>
+        <a href="https://github.com/ssimran2053/model-access-gateway">source</a>
+        <a href="https://github.com/ssimran2053">github</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumb"><a href="../index.html#projects">← Projects</a> / Model Access Gateway</p>
+  <p class="eyebrow">Case study · Computer Networks · Project 1</p>
+  <h1>Model Access Gateway</h1>
+  <ul class="tags">
+    <li>Java 21</li><li>HTTP/1.1 parsing</li><li>RFC 868 Time</li><li>WHOIS</li><li>Redis RESP2</li>
+    <li>Virtual threads</li><li>Futures</li><li>Rate limiting</li>
+  </ul>
+  <p class="lead">
+    An HTTP gateway that protects a model service from overuse. For each request it talks to four
+    different backends, each with its own wire protocol, then decides whether the caller is still under
+    their per-minute limit. Only then does it forward the request to the model.
+  </p>
+  <dl class="facts">
+    <div><dt>Role</dt><dd>Solo developer</dd></div>
+    <div><dt>Course</dt><dd>CSC 138, Computer Networks</dd></div>
+    <div><dt>Term</dt><dd>Fall 2026</dd></div>
+    <div><dt>Language</dt><dd>Java 21</dd></div>
+  </dl>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/ssimran2053/model-access-gateway">View source on GitHub ↗</a>
+    <a class="btn" href="#verification">Jump to test results</a>
+  </div>
+
+  <h2 id="problem"><span class="num">01</span>Problem and what I built</h2>
+  <p>
+    The gateway is a server to the client and a client to everything else. For one <code>POST /chat</code>,
+    it has to:
+  </p>
+  <ol>
+    <li>Parse a single HTTP/1.1 request byte by byte, and reject anything malformed.</li>
+    <li>Ask an <strong>RFC 868 Time</strong> server for the time. The reply is 4 raw bytes, and the result picks the 60-second rate-limit window.</li>
+    <li>In parallel, ask <strong>WHOIS</strong> for the caller's tier (<code>DEFAULT</code> = 3/min, <code>REGISTERED</code> = 10/min) and tell <strong>Redis</strong> to atomically <code>INCR</code> the key <code>usage:&lt;window&gt;:&lt;user&gt;</code>.</li>
+    <li>Compare the attempt number to the tier limit. Over the limit means <code>429</code>, and the model is never called.</li>
+    <li>Under the limit, forward the query to the fLLM and return a correctly framed <code>200</code>.</li>
+  </ol>
+  <div class="callout">
+    <p>
+      <strong>What I built vs. what was provided.</strong> This was Project 1 in CSC 138. I implemented the seven
+      methods the starter marked TODO: <code>serve()</code> (the request flow and concurrent fan-out),
+      <code>readRequest()</code> and <code>readLine()</code> (HTTP parsing), <code>currentWindow()</code> (Time
+      client), <code>lookupTier()</code> (WHOIS client), <code>increment()</code> (Redis client), and HTTP response
+      framing. The course provided the four backend services, <code>main()</code>, config parsing, and the fLLM's
+      HTTP/JSON client.
+    </p>
+  </div>
+
+  <h2 id="architecture"><span class="num">02</span>Architecture</h2>
+  <figure>
+    <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Request flow: parse HTTP, query Time, then WHOIS and Redis concurrently, compare attempt to tier limit, then either return 429 or call the fLLM and return 200.">
+      <style>
+        .b{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}
+        .s{fill:#0f2233;stroke:#6cb6ff;stroke-width:1.5}
+        .t{font:13px 'Space Grotesk',system-ui,sans-serif;fill:#e6edf3}
+        .m{font:11px 'JetBrains Mono',monospace;fill:#9aa7b4}
+        .a{stroke:#8b98a5;stroke-width:1.5;fill:none;marker-end:url(#ar3)}
+        .r{fill:#2a1316;stroke:#ff6b6b;stroke-width:1.5}
+        .g{fill:#0f2a20;stroke:#3ddc97;stroke-width:1.5}
+      </style>
+      <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8b98a5"/></marker></defs>
+      <rect class="b" x="14" y="100" width="110" height="54" rx="8"/><text class="t" x="28" y="124">Parse HTTP</text><text class="m" x="28" y="142">CRLF, headers</text>
+      <rect class="b" x="150" y="100" width="100" height="54" rx="8"/><text class="t" x="164" y="124">Time</text><text class="m" x="164" y="142">→ window #</text>
+      <rect class="s" x="282" y="40" width="130" height="54" rx="8"/><text class="t" x="296" y="64">WHOIS</text><text class="m" x="296" y="82">→ tier</text>
+      <rect class="s" x="282" y="160" width="130" height="54" rx="8"/><text class="t" x="296" y="184">Redis INCR</text><text class="m" x="296" y="202">→ attempt #</text>
+      <text class="m" x="308" y="132">in parallel</text>
+      <rect class="b" x="446" y="100" width="120" height="54" rx="8"/><text class="t" x="460" y="124">attempt ≤ limit?</text><text class="m" x="460" y="142">3 or 10 / min</text>
+      <rect class="g" x="604" y="40" width="140" height="54" rx="8"/><text class="t" x="618" y="64">fLLM → 200</text><text class="m" x="618" y="82">HTTP + JSON</text>
+      <rect class="r" x="604" y="160" width="140" height="54" rx="8"/><text class="t" x="618" y="184">429</text><text class="m" x="618" y="202">model never called</text>
+      <path class="a" d="M124 127H148"/><path class="a" d="M250 120L280 75"/><path class="a" d="M250 134L280 180"/>
+      <path class="a" d="M412 67L444 115"/><path class="a" d="M412 187L444 140"/>
+      <path class="a" d="M566 118L602 72"/><path class="a" d="M566 136L602 182"/>
+      <text class="m" x="14" y="238">Time must finish first: its result is part of the Redis key. WHOIS and Redis don't depend on each other.</text>
+    </svg>
+    <figcaption>One request, five protocol hops. The only shared state is the counter in Redis.</figcaption>
+  </figure>
+
+  <h2 id="decisions"><span class="num">03</span>Design decisions and tradeoffs</h2>
+
+  <h3>Concurrent fan-out, with cleanup on failure</h3>
+  <p>
+    WHOIS and Redis don't depend on each other, so I submit <em>both</em> tasks before waiting on either. If I
+    had submitted one and called <code>get()</code> before submitting the other, the calls would quietly run one
+    after the other. If either task fails, both futures are cancelled. If the handler is interrupted, it also
+    restores the thread's interrupt flag before reporting a <code>502</code>, so the interruption isn't lost.
+  </p>
+<pre><code>var tierFuture    = backends.submit(() -&gt; lookupTier(userId));
+var attemptFuture = backends.submit(() -&gt; increment(key));      <span class="dim">// both in flight now</span>
+try {
+    tier    = tierFuture.get();
+    attempt = attemptFuture.get();
+} catch (ExecutionException e) {
+    tierFuture.cancel(true); attemptFuture.cancel(true);
+    throw new IOException("Backend call failed", e.getCause());  <span class="dim">// → 502</span>
+} catch (InterruptedException e) {
+    tierFuture.cancel(true); attemptFuture.cancel(true);
+    Thread.currentThread().interrupt();                         <span class="dim">// don't swallow the interrupt</span>
+    throw new IOException("Backend call interrupted", e);
+}</code></pre>
+
+  <h3>Correctness under load comes from Redis, not the gateway</h3>
+  <p>
+    The gateway keeps no counters of its own. Each request sends one atomic <code>INCR</code> and uses the
+    returned number as its attempt number. Two simultaneous requests can never both see "attempt 3," which a
+    read-then-write (<code>GET</code> + <code>SET</code>) would allow. I wrote the RESP2 command by hand:
+    an array of two bulk strings, with lengths given in <em>bytes</em>.
+  </p>
+<pre><code>*2\r\n $4\r\n INCR\r\n $&lt;key bytes&gt;\r\n usage:&lt;window&gt;:&lt;user&gt;\r\n
+<span class="dim">← :&lt;n&gt;\r\n     anything not starting with ':' is treated as a backend failure</span></code></pre>
+
+  <h3>Byte-level protocol details</h3>
+  <ul>
+    <li><strong>RFC 868 is unsigned.</strong> The 4 bytes are big-endian seconds since 1900, but Java's <code>getInt()</code> is signed. I convert with <code>Integer.toUnsignedLong</code> before dividing by 60. A short read (under 4 bytes) counts as a backend failure.</li>
+    <li><strong>Strict HTTP framing.</strong> <code>readLine()</code> accepts only CRLF line endings, rejects a bare LF, and charges every byte, CRLF included, to one shared counter, so the 16 KB header limit covers the whole header section and not each line separately.</li>
+    <li><strong>The body is read by Content-Length, not by <code>read()</code>.</strong> TCP is a byte stream, and one <code>read()</code> can return part of the body. I use <code>readNBytes(contentLength)</code> and reject the request if fewer bytes arrive.</li>
+    <li><strong>Response length is in bytes.</strong> <code>Content-Length</code> is the length of the UTF-8 byte array, not of the Java <code>String</code>. Those differ as soon as a reply contains non-ASCII text.</li>
+    <li><strong>WHOIS replies are bounded.</strong> The reply is read to EOF but capped at 8,192 bytes. "No such domain" maps to the default tier and isn't treated as an error, while a record that exists with no or an unknown <code>Tier:</code> field is rejected.</li>
+  </ul>
+
+  <h2 id="verification"><span class="num">04</span>Verification</h2>
+  <p>I ran the gateway against all four real services and checked every status path, including the concurrency guarantee:</p>
+  <div class="term">
+    <div class="term-bar"><i></i><i></i><i></i><span>sample-output/test-run.txt</span></div>
+<pre><code>== default-tier caller, 5 sequential attempts (limit 3):
+200 200 200 <span class="hl">429 429</span>
+== registered-test, 12 sequential attempts (limit 10):
+200 200 200 200 200 200 200 200 200 200 <span class="hl">429 429</span>
+== 20 concurrent requests from one new default-tier user:
+      <span class="hl">3 200</span>                                   <span class="dim">← exactly the limit, no over-admission</span>
+     17 429
+== GET /chat:         HTTP/1.1 405 Method Not Allowed   (Allow: POST)
+== POST /other:       404
+== bare LF framing:   400 bare line feed without carriage return
+== HTTP/1.0:          400 Unsupported HTTP version
+== Redis stopped:     HTTP/1.1 502 Bad Gateway</code></pre>
+  </div>
+  <p>
+    The 20-request burst is the key test. All 20 requests reach the gateway at nearly the same moment, finish
+    in any order, and exactly 3 are approved. That shows the atomic <code>INCR</code> is doing its job. Stopping
+    Redis mid-run confirms a dead backend turns into a clean <code>502</code> rather than a hung connection or a
+    crash.
+  </p>
+
+  <h2 id="next"><span class="num">05</span>Limitations and what I'd improve</h2>
+  <ul>
+    <li><strong>Fixed windows allow bursts at the boundary.</strong> A default user can send 3 requests at 12:00:59 and 3 more at 12:01:00, which is 6 in about a second. A sliding window or a token bucket would smooth this out. I implemented a token bucket later, in my <a href="edge-policy-engine.html">edge policy engine</a>.</li>
+    <li><strong>A new TCP connection for every backend call.</strong> Each request opens three short-lived connections (Time, WHOIS, Redis). Connection pooling, especially for Redis, would cut latency under load.</li>
+    <li><strong>Denied requests still count.</strong> The spec required this, and it's a reasonable choice against abuse. A user who retries aggressively stays locked out for the rest of the window, though.</li>
+    <li><strong>Unbuffered WHOIS reads.</strong> The WHOIS reply is read one <code>read()</code> call at a time. It's fine for an 8 KB cap, but a <code>BufferedInputStream</code> would be cheaper.</li>
+  </ul>
+  <h2 id="run"><span class="num">06</span>Run it yourself</h2>
+  <p class="req"><b>needs</b> Java 21, Bash and curl</p>
+<pre class="cmd"><code>git clone https://github.com/ssimran2053/model-access-gateway.git
+cd model-access-gateway
+./start.sh                  # terminal 1: Time, WHOIS, Redis and fLLM services
+java Gateway.java           # terminal 2: gateway on http://127.0.0.1:8080/chat
+
+# terminal 3: one request, then a burst that should hit the limit
+curl -i -X POST -H "X-User-ID: alice" -H "Content-Type: text/plain" --data "hello" http://127.0.0.1:8080/chat
+for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{http_code} " -X POST -H "X-User-ID: guest" -H "Content-Type: text/plain" --data "hi" http://127.0.0.1:8080/chat; done</code></pre>
+  <p>Expected: <code>200</code> for alice, then <code>200 200 200 429 429</code> for the default-tier guest.</p>
+
+  <nav class="pager" aria-label="More projects">
+    <a class="prev" href="prodigy-connect.html"><small>← Previous</small>Prodigy Connect</a>
+    <a class="next" href="reliable-udp.html"><small>Next · Project 2 →</small>Reliable File Transfer over UDP</a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    Simranpal Singh · <a href="../index.html">Portfolio home</a> · <a href="https://github.com/ssimran2053/model-access-gateway">Source</a> · <a href="https://github.com/ssimran2053">GitHub</a>
+    <div class="eof">FIN → ACK · connection closed gracefully</div>
+  </div>
+</footer>
+<div class="txbar" aria-hidden="true"><span>reading</span><span class="rail"><span id="tx-fill"></span></span><span id="tx-label">TX 00%</span></div>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prodigy Connect: Project | Simranpal Singh</title>
+  <meta name="description" content="Prodigy Connect: a five-person CSC 131 team project connecting people who need local services with students and freelancers. React, Node.js/Express, MongoDB and JWT authentication.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body class="has-tx">
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="../index.html">simranpal.singh</a>
+      <div class="links">
+        <a href="../index.html#web">projects</a>
+        <a href="https://prodigy-connect-1.onrender.com/">live demo</a>
+        <a href="https://github.com/ssimran2053/Prodigy-Connect">source</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumb"><a href="../index.html#web">← Projects</a> / Prodigy Connect</p>
+  <p class="eyebrow">Project · CSC 131, Software Engineering · Team of 5</p>
+  <h1>Prodigy Connect</h1>
+  <ul class="chips">
+    <li>React 18</li><li>Vite</li><li>Tailwind CSS</li><li>Node.js</li><li>Express 5</li><li>MongoDB</li><li>Mongoose</li><li>JWT</li><li>bcrypt</li>
+  </ul>
+  <p class="lead">
+    A community platform that connects people who need local services with the students, freelancers and small
+    business owners who offer them, with accounts, job postings, messaging, reviews, bookings and map search.
+  </p>
+  <dl class="facts">
+    <div><dt>Role</dt><dd>Backend, auth and integration</dd></div>
+    <div><dt>Team</dt><dd>5 students</dd></div>
+    <div><dt>Course</dt><dd>CSC 131, Software Engineering</dd></div>
+    <div><dt>Term</dt><dd>Fall 2025 · live demo</dd></div>
+  </dl>
+  <div class="actions">
+    <a class="btn primary" href="https://prodigy-connect-1.onrender.com/">Open the live demo ↗</a>
+    <a class="btn" href="https://github.com/ssimran2053/Prodigy-Connect">Source on GitHub ↗</a>
+  </div>
+
+  <figure>
+    <div class="shot"><img src="../img/prodigy-dashboard.webp" width="1200" height="398" alt="Prodigy Connect dashboard after signing in: a sidebar with Browse Services, Favorites, Book Services, Messages, My Bookings, Map and Profile; counts of services, favorites and messages; and a Quick Actions panel."></div>
+    <figcaption>The signed-in dashboard on the live site, hosted on Render.</figcaption>
+  </figure>
+  <figure>
+    <div class="shot small"><img src="../img/prodigy.webp" width="960" height="540" loading="lazy" alt="Prodigy Connect landing page: 'Connect with Local Service Providers' with Find Services and Offer Services buttons."></div>
+    <figcaption>The public landing page. Map search is not working right now.</figcaption>
+  </figure>
+
+  <div class="tiles">
+    <div class="tile"><b>6</b><span>backend APIs I wrote: auth, services, bookings, messages, reviews, admin</span></div>
+    <div class="tile"><b>2</b><span>API test scripts I wrote: core API and maps</span></div>
+    <div class="tile"><b>7</b><span>pull requests from my branch, merged into main</span></div>
+    <div class="tile"><b>3</b><span>user roles with protected routes: seeker, provider, admin</span></div>
+  </div>
+
+  <h2 id="overview"><span class="num">01</span>What it does</h2>
+  <ul>
+    <li><strong>Accounts:</strong> register as a seeker, a provider or an admin.</li>
+    <li><strong>Job postings:</strong> seekers post jobs, and providers respond.</li>
+    <li><strong>Reviews and ratings</strong> for service providers.</li>
+    <li><strong>Messaging</strong> between users, with a search to find who to message.</li>
+    <li><strong>Bookings and a calendar</strong> for scheduling appointments.</li>
+    <li><strong>Map search</strong> to find providers nearby.</li>
+    <li><strong>Favorites, search and filters.</strong></li>
+  </ul>
+
+  <h2 id="role"><span class="num">02</span>My part</h2>
+  <p>
+    I owned the repository, built the backend, and brought the team's frontend work together into one app. This
+    breakdown comes from the commit history across all of our branches.
+  </p>
+  <h3>Project setup (Oct to early Nov)</h3>
+  <p>
+    I set up the Express server and MongoDB connection, the <code>.gitignore</code> and <code>.env</code> example
+    files, and the React + Vite frontend scaffold. I also wrote the README's step-by-step guide so teammates could run
+    the project locally.
+  </p>
+  <h3>Authentication and authorization</h3>
+  <p>
+    The <code>User</code> model has three roles (seeker, provider, admin) and hashes passwords with bcrypt before
+    saving. Login returns a signed JWT. A <code>protect</code> middleware checks the <code>Bearer</code> token on
+    protected routes and loads the user without the password field, and a shared error handler formats failures.
+  </p>
+  <h3>The REST API</h3>
+  <p>
+    I wrote the Mongoose models, controllers and routes for <strong>services, bookings, messages</strong> (including a
+    search for users to message), <strong>reviews</strong> (linked to services) and <strong>admin</strong>, plus the
+    maps controller and an upload middleware so providers can attach a photo to a service post.
+  </p>
+  <h3>Tests and tooling</h3>
+  <p>
+    I wrote manual API test scripts that exercise the core endpoints and the maps endpoints against a running server, a seed script for demo data, and a setup-check
+    script that confirms the environment and database are configured.
+  </p>
+  <h3>Frontend and integration</h3>
+  <p>
+    On the frontend I wrote the API client that connects every page to the backend, the sign-in and admin sign-in
+    forms, the admin panel, booking and calendar views, filters and global search, the dashboard and analytics views,
+    the Tailwind setup, and the "post a service" window with image upload. In the final week I merged a teammate's
+    pages into the app, then fixed bugs across the frontend and the frontend-to-backend connection for the final
+    version.
+  </p>
+  <div class="callout">
+    <p>
+      <strong>Team credit.</strong> Eligio Campos built the landing page, map, messaging, profile, listings, settings
+      and payment pages and the Google Maps hook, which I merged in on Dec 9. Our other teammates built HTML
+      prototypes on their own branches, including admin, notification and dashboard pages.
+    </p>
+  </div>
+
+  <h2 id="architecture"><span class="num">03</span>Architecture</h2>
+  <figure>
+    <svg viewBox="0 0 760 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture: a React single-page app calls an Express REST API; requests pass through auth and upload middleware to controllers and Mongoose models backed by MongoDB.">
+      <style>
+        .b{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}.s{fill:#0f2233;stroke:#6cb6ff;stroke-width:1.5}.g{fill:#0f2a20;stroke:#3ddc97;stroke-width:1.5}
+        .t{font:600 13px 'Space Grotesk',system-ui,sans-serif;fill:#e6edf3}.m{font:11px 'JetBrains Mono',monospace;fill:#9aa7b4}
+        .a{stroke:#8b98a5;stroke-width:1.5;fill:none;marker-end:url(#ar7)}
+      </style>
+      <defs><marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8b98a5"/></marker></defs>
+      <rect class="b" x="10" y="50" width="140" height="70" rx="8"/><text class="t" x="24" y="78">React SPA</text><text class="m" x="24" y="98">Vite · Tailwind</text>
+      <rect class="s" x="190" y="50" width="120" height="70" rx="8"/><text class="t" x="204" y="78">Express routes</text><text class="m" x="204" y="98">/api/*</text>
+      <rect class="b" x="350" y="50" width="130" height="70" rx="8"/><text class="t" x="364" y="78">Middleware</text><text class="m" x="364" y="98">JWT auth · upload</text>
+      <rect class="b" x="520" y="50" width="110" height="70" rx="8"/><text class="t" x="534" y="78">Controllers</text><text class="m" x="534" y="98">+ Mongoose</text>
+      <rect class="g" x="670" y="50" width="80" height="70" rx="8"/><text class="t" x="684" y="88">MongoDB</text>
+      <path class="a" d="M150 85H188"/><path class="a" d="M310 85H348"/><path class="a" d="M480 85H518"/><path class="a" d="M630 85H668"/>
+      <text class="m" x="10" y="160">HTTP + JSON, with a Bearer token on protected routes</text>
+    </svg>
+    <figcaption>A standard REST layering: routes → middleware → controllers → models.</figcaption>
+  </figure>
+
+  <h2 id="next"><span class="num">04</span>What I'd do differently</h2>
+  <ul>
+    <li><strong>Keep dependencies out of git.</strong> <code>node_modules/</code> ended up committed to the repository. A root <code>.gitignore</code> from day one would have kept the history small and readable.</li>
+    <li><strong>Keep the README in sync with the code.</strong> The README still lists Angular, but the frontend was built in React with Vite. Docs drift like that confuses new teammates.</li>
+    <li><strong>Deploy early.</strong> The app is live on Render now, but it went up late. A first deploy early in the term would have made reviews and testing easier for the whole team.</li>
+    <li><strong>Finish the map integration.</strong> Map search isn't working on the live site yet.</li>
+  </ul>
+
+  <h2 id="run"><span class="num">05</span>Run it yourself</h2>
+  <p class="req"><b>needs</b> Node.js, npm, your own MongoDB database and a Google Maps API key</p>
+<pre class="cmd"><code>git clone https://github.com/ssimran2053/Prodigy-Connect.git
+cd Prodigy-Connect
+npm install
+cp ".env Example" .env          # set MONGO_URI, JWT_SECRET, JWT_EXPIRE, GOOGLE_MAPS_API_KEY
+npm run dev                     # API on http://localhost:5001
+
+# in a second terminal
+cd frontend
+npm install
+cp ".env Example" .env          # VITE_API_URL=http://localhost:5001
+npm run dev                     # Vite dev server
+
+# with the API running: the manual API test script
+cd backend &amp;&amp; node tests/api.test.js</code></pre>
+  <p>The team kept the real database URL and keys in our private Discord, so you need your own MongoDB and keys. Or just try the <a href="https://prodigy-connect-1.onrender.com/">live demo</a>.</p>
+
+  <nav class="pager" aria-label="More projects">
+    <a class="prev" href="shiftready.html"><small>← Previous</small>ShiftReady</a>
+    <a class="next" href="model-access-gateway.html"><small>Next →</small>Model Access Gateway</a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    Simranpal Singh · <a href="../index.html">Portfolio home</a> · <a href="https://github.com/ssimran2053/Prodigy-Connect">Source</a> · <a href="https://github.com/ssimran2053">GitHub</a>
+    <div class="eof">FIN → ACK · connection closed gracefully</div>
+  </div>
+</footer>
+<div class="txbar" aria-hidden="true"><span>reading</span><span class="rail"><span id="tx-fill"></span></span><span id="tx-label">TX 00%</span></div>
+</body>
+</html>

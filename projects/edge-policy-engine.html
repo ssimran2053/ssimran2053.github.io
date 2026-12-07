@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edge API Security Policy Engine: Case Study | Simranpal Singh</title>
+  <meta name="description" content="Case study: a Java edge policy engine with per-IP token-bucket rate limiting, token authentication, BOLA ownership checks and allowlist schema validation, failing closed.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../main.js" defer></script>
+</head>
+<body class="has-tx">
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="../index.html">simranpal.singh</a>
+      <div class="links">
+        <a href="../index.html#projects">projects</a>
+        <a href="https://github.com/ssimran2053/edge-api-policy-engine">source</a>
+        <a href="https://github.com/ssimran2053">github</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumb"><a href="../index.html#projects">← Projects</a> / Edge API Security Policy Engine</p>
+  <p class="eyebrow">Case study · Computer Networks · Project 4</p>
+  <h1>Edge API Security Policy Engine</h1>
+  <ul class="tags">
+    <li>Java</li><li>Token bucket</li><li>Authentication</li><li>BOLA / object-level authorization</li>
+    <li>Allowlist validation</li><li>Fail closed</li>
+  </ul>
+  <p class="lead">
+    A policy engine that sits at the edge of an API and decides, request by request, whether to let it through.
+    Each request passes four layered defenses: rate limiting, authentication, ownership checks, and strict
+    input validation. Anything not explicitly allowed is denied.
+  </p>
+  <dl class="facts">
+    <div><dt>Role</dt><dd>Solo developer</dd></div>
+    <div><dt>Course</dt><dd>CSC 138, Computer Networks</dd></div>
+    <div><dt>Term</dt><dd>Fall 2026</dd></div>
+    <div><dt>Language</dt><dd>Java 21</dd></div>
+  </dl>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/ssimran2053/edge-api-policy-engine">View source on GitHub ↗</a>
+    <a class="btn" href="#verification">Jump to test results</a>
+  </div>
+
+  <h2 id="problem"><span class="num">01</span>Problem and what I built</h2>
+  <p>
+    Most API breaches don't need clever exploits. Common causes are a logged-in user reading <em>someone
+    else's</em> records by changing an ID in the URL (Broken Object Level Authorization, or BOLA), a client
+    flooding an endpoint, and a request body sneaking in a field the server never meant to accept. This engine
+    stops all three before a request reaches the application.
+  </p>
+  <div class="callout">
+    <p>
+      <strong>What I built vs. what was provided.</strong> This was Project 4 in CSC 138. The course provided the
+      trace runner (<code>Main.java</code>), the <code>EdgePolicy</code> class skeleton, the five test traces, and a
+      stage-by-stage spec in the method comments, including the order of the pipeline. I implemented the four
+      stages: the token-bucket rate limiter, authentication and BOLA checks, allowlist schema validation, and the
+      pipeline that ties them together. I also wrote an extra trace, <code>edge.trace</code>, to test the boundary
+      cases the provided traces didn't cover.
+    </p>
+  </div>
+
+  <h2 id="architecture"><span class="num">02</span>Architecture: four gates, first failure wins</h2>
+  <figure>
+    <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline: request passes rate limit (429), authentication (401), ownership/BOLA check (403), schema validation (400), then is allowed with status 200.">
+      <style>
+        .b{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}
+        .g{fill:#0f2a20;stroke:#3ddc97;stroke-width:1.5}
+        .t{font:600 13px 'Space Grotesk',system-ui,sans-serif;fill:#e6edf3}
+        .m{font:11px 'JetBrains Mono',monospace;fill:#9aa7b4}
+        .d{font:600 11px 'JetBrains Mono',monospace;fill:#ff6b6b}
+        .a{stroke:#8b98a5;stroke-width:1.5;fill:none;marker-end:url(#ar4)}
+        .x{stroke:#ff6b6b;stroke-width:1.5;fill:none;stroke-dasharray:4 3;marker-end:url(#ar5)}
+      </style>
+      <defs>
+        <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8b98a5"/></marker>
+        <marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ff6b6b"/></marker>
+      </defs>
+      <text class="m" x="10" y="64">request</text>
+      <rect class="b" x="70" y="36" width="130" height="50" rx="8"/><text class="t" x="84" y="58">1 · Rate limit</text><text class="m" x="84" y="75">token bucket / IP</text>
+      <rect class="b" x="230" y="36" width="130" height="50" rx="8"/><text class="t" x="244" y="58">2 · Authenticate</text><text class="m" x="244" y="75">token → user</text>
+      <rect class="b" x="390" y="36" width="130" height="50" rx="8"/><text class="t" x="404" y="58">3 · Authorize</text><text class="m" x="404" y="75">owner == user?</text>
+      <rect class="b" x="550" y="36" width="130" height="50" rx="8"/><text class="t" x="564" y="58">4 · Schema</text><text class="m" x="564" y="75">allowlist body</text>
+      <path class="a" d="M58 61H68"/><path class="a" d="M200 61H228"/><path class="a" d="M360 61H388"/><path class="a" d="M520 61H548"/>
+      <rect class="g" x="700" y="36" width="52" height="50" rx="8"/><text class="t" x="711" y="66">200</text>
+      <path class="a" d="M680 61H698"/>
+      <path class="x" d="M135 86V130"/><text class="d" x="104" y="150">429</text><text class="m" x="86" y="166">RATE_LIMIT</text>
+      <path class="x" d="M295 86V130"/><text class="d" x="264" y="150">401</text><text class="m" x="244" y="166">UNAUTHENTICATED</text>
+      <path class="x" d="M455 86V130"/><text class="d" x="424" y="150">403</text><text class="m" x="398" y="166">BOLA / UNKNOWN_ROUTE</text>
+      <path class="x" d="M615 86V130"/><text class="d" x="584" y="150">400</text><text class="m" x="564" y="166">SCHEMA_INVALID</text>
+    </svg>
+    <figcaption>The cheapest check runs first. Each denial names the defense that caught it.</figcaption>
+  </figure>
+
+  <h2 id="decisions"><span class="num">03</span>Design decisions and tradeoffs</h2>
+
+  <h3>Rate limiting first, and failed requests still cost tokens</h3>
+  <p>
+    Rate limiting runs before anything else, and every request spends a token whether or not it later passes.
+    An attacker can't probe the authentication and authorization checks for free. The <code>mixed</code> trace
+    shows this: an attacker's first request fails the ownership check, the second fails the schema, and the
+    third is stopped by the rate limiter before it's even examined.
+  </p>
+
+  <h3>A token bucket with refill on demand</h3>
+  <p>
+    Each IP gets a bucket that starts full. There are no background timers. When a request arrives, the
+    engine works out how long it's been since that IP's last request, adds <code>elapsed × rate</code> tokens
+    (capped at capacity), then spends one if it can. Tokens are a <code>double</code>, so partial refills add
+    up correctly: 1.1 seconds at 1 token/s gives back 1.1 tokens, not 1. Unlike fixed windows (which my
+    <a href="model-access-gateway.html">P1 gateway</a> used), this permits short bursts up to the capacity but
+    can't double up at a window boundary.
+  </p>
+<pre><code>double elapsedSec = Math.max(0.0, (nowMs - b.lastMs) / 1000.0);   <span class="dim">// clock going backwards ≠ free tokens</span>
+b.tokens = Math.min(bucketCapacity, b.tokens + elapsedSec * refillPerSec);
+b.lastMs = nowMs;
+if (b.tokens &gt;= 1.0) { b.tokens -= 1.0; return true; }
+return false;</code></pre>
+
+  <h3>Authentication is not authorization</h3>
+  <p>
+    A valid token only proves <em>who</em> you are. The BOLA check then pulls the owner out of
+    <code>/users/&lt;owner&gt;/…</code> or <code>/orders/&lt;owner&gt;/…</code> and allows the request only if it
+    matches the token's user, or if the user's role is <code>admin</code>. Any route that isn't one of those two
+    shapes is refused with <code>UNKNOWN_ROUTE</code> rather than passed through, so a new or internal endpoint
+    like <code>/internal/metrics</code> is closed by default.
+  </p>
+
+  <h3>Allowlist, not blocklist, and Java's <code>split</code> trap</h3>
+  <p>
+    An order body must contain exactly <code>item</code> and <code>amount</code>. Any other key is rejected, which
+    stops mass-assignment attempts like <code>role=admin</code>. Duplicate keys are rejected too, which stops
+    parameter pollution such as <code>item=a;item=b</code>. <code>item</code> is checked character by character
+    against <code>[A-Za-z0-9_-]</code>, so injection attempts like <code>book'OR1=1</code> never match.
+  </p>
+  <p>
+    One subtle detail: Java's <code>String.split(";")</code> <strong>silently drops trailing empty
+    strings</strong>, so <code>"item=a;amount=1;"</code> would split into two clean pairs and be accepted. I use
+    <code>split(";", -1)</code> so the trailing empty pair is kept and rejected. The route parser uses
+    <code>split("/", -1)</code> for the same reason. Both cases are in my <code>edge.trace</code>.
+  </p>
+<pre><code>for (String pair : body.split(";", -1)) {       <span class="dim">// -1: keep trailing empties → fail closed</span>
+    int eq = pair.indexOf('=');
+    if (eq &lt;= 0 || eq &gt;= pair.length() - 1) return false;   <span class="dim">// need key AND value</span>
+    String key = pair.substring(0, eq);
+    if (!seen.add(key)) return false;                       <span class="dim">// duplicate key</span>
+    if      (key.equals("item"))   item = pair.substring(eq + 1);
+    else if (key.equals("amount")) amount = pair.substring(eq + 1);
+    else return false;                                      <span class="dim">// anything else: reject</span>
+}</code></pre>
+  <p>
+    <code>amount</code> must be an integer from 1 to 10,000. <code>Integer.parseInt</code> throws on text <em>and</em>
+    on overflow (<code>99999999999</code>), and both are caught and treated as invalid.
+  </p>
+
+  <h2 id="verification"><span class="num">04</span>Verification</h2>
+  <p>The build compiles with <code>-Xlint:all -Werror</code>. I ran all five provided traces plus my own <code>edge.trace</code>:</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Trace</th><th>Attack or behavior tested</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>clean</code></td><td>Normal traffic, admin reading another user's profile</td><td>5/5 allowed</td></tr>
+      <tr><td><code>ratelimit</code></td><td>5-request burst in 40 ms, a second IP, refill after 1.1 s</td><td>3 allowed, 2 × 429; other IP unaffected; refill allowed</td></tr>
+      <tr><td><code>bola</code></td><td>Missing and unknown tokens, alice → bob's data, <code>/internal/metrics</code></td><td>2 × 401, 3 × 403; admin and self allowed</td></tr>
+      <tr><td><code>schema</code></td><td>Injection characters, <code>-5</code>, <code>abc</code>, extra <code>role=admin</code>, DELETE, GET with body</td><td>6 × 400; only the valid order allowed</td></tr>
+      <tr><td><code>mixed</code></td><td>An attacker's failed requests drain their own bucket</td><td>403, 400, then 429; legitimate user allowed</td></tr>
+      <tr><td><code>edge</code> (mine)</td><td><code>/users/</code>, <code>/users//profile</code>, <code>/users</code>, trailing <code>;</code>, duplicate key, amount 0 / 10001 / overflow, empty item</td><td>9 denied, 1 allowed</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="term">
+    <div class="term-bar"><i></i><i></i><i></i><span>java Main test_tr/mixed.trace</span></div>
+<pre><code>DENY  req=0 ip=10.0.0.9 method=GET  path=/users/bob/profile   status=403 reason=BOLA_FORBIDDEN
+DENY  req=1 ip=10.0.0.9 method=POST path=/orders/alice        status=400 reason=SCHEMA_INVALID
+<span class="hl">DENY  req=2 ip=10.0.0.9 method=GET  path=/users/alice/profile status=429 reason=RATE_LIMIT</span>
+ALLOW req=3 ip=10.0.0.2 user=bob method=POST path=/orders/bob  status=200
+STATS total=4 allowed=1 denied=3 rate_limited=1 auth_denied=1 schema_denied=1</code></pre>
+  </div>
+
+  <h2 id="next"><span class="num">05</span>Limitations I found, and what I'd improve</h2>
+  <p>While writing this up, I ran a few extra probes against my implementation. Two of them pass when a stricter engine would refuse them:</p>
+  <ul>
+    <li>
+      <strong>Path traversal gets past the ownership check.</strong> <code>POST /orders/alice/../bob</code> with
+      alice's token is <em>allowed</em>, because the check reads only the second path segment. If the server
+      behind the edge normalizes <code>..</code>, alice reaches bob's orders. The fix is to reject any
+      <code>.</code>, <code>..</code> or empty segment, or to normalize the path <em>before</em> the ownership
+      check so the edge and the backend agree on which object is being accessed.
+    </li>
+    <li>
+      <strong>The <code>amount</code> check is looser than the spec implies.</strong> <code>Integer.parseInt</code>
+      accepts <code>+5</code> and <code>007</code>. Both are in range, but a strict allowlist should match the
+      format itself (for example, a leading digit 1–9 followed by up to four digits), not just the parsed value.
+    </li>
+    <li>
+      <strong>Per-IP limits are easy to sidestep.</strong> Five requests from five different IPs each got a fresh,
+      full bucket. Keying a second bucket by authenticated user would catch attackers who rotate IPs. It would
+      also be fairer to users behind a shared NAT.
+    </li>
+    <li>
+      <strong>The bucket map never shrinks.</strong> Every new IP adds an entry, so a flood from many spoofed or
+      rotating addresses grows memory without bound. Evicting buckets that have refilled to full and sat idle
+      would fix that.
+    </li>
+  </ul>
+  <h2 id="run"><span class="num">06</span>Run it yourself</h2>
+  <p class="req"><b>needs</b> Java 21 and make</p>
+<pre class="cmd"><code>git clone https://github.com/ssimran2053/edge-api-policy-engine.git
+cd edge-api-policy-engine
+make                     # compiles with -Xlint:all -Werror
+make test                # the five provided traces
+java Main edge.trace     # my edge cases</code></pre>
+  <p>Each line is one decision, such as <code>DENY … status=429 reason=RATE_LIMIT</code>, followed by a <code>STATS</code> summary.</p>
+
+  <nav class="pager" aria-label="More projects">
+    <a class="prev" href="routing-controller.html"><small>← Previous · Project 3</small>Link-State Routing Controller</a>
+    <a class="next" href="shiftready.html"><small>Next →</small>ShiftReady</a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    Simranpal Singh · <a href="../index.html">Portfolio home</a> · <a href="https://github.com/ssimran2053/edge-api-policy-engine">Source</a> · <a href="https://github.com/ssimran2053">GitHub</a>
+    <div class="eof">FIN → ACK · connection closed gracefully</div>
+  </div>
+</footer>
+<div class="txbar" aria-hidden="true"><span>reading</span><span class="rail"><span id="tx-fill"></span></span><span id="tx-label">TX 00%</span></div>
+</body>
+</html>
