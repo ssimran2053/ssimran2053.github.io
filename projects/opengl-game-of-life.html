@@ -80,7 +80,7 @@
       <figure class="step-shot"><img src="../img/csc133-bunny.webp" width="1200" height="941" loading="lazy" alt="Assignment 1: a low-poly bunny made of colored triangles, centered on a blue background in a window titled CSC 133."><figcaption>The bunny, drawn from the triangle data file. Screenshot from my Mac.</figcaption></figure></li>
     <li><strong>Window manager.</strong> Moved all GLFW window setup into <code>SSWindowManager</code>, a single shared instance that owns the window, makes its OpenGL context current, and handles resizing.</li>
     <li><strong>Tic-tac-toe player.</strong> A console game against the machine. It has <a href="tic-tac-toe-ai.html">its own page</a>, where you can play it.</li>
-    <li><strong>Tile grid with modern shaders.</strong> Switched from old fixed-function shaders to GLSL 330 with vertex attributes. Each vertex carries position, texture coordinates and color in one interleaved buffer, and tiles are drawn from an index buffer.
+    <li><strong>Tile grid with modern shaders.</strong> Switched from legacy GLSL, which relied on built-in inputs like <code>gl_Vertex</code> and <code>gl_Color</code>, to GLSL 330 core with explicit vertex attributes. Each vertex carries position, texture coordinates and color in one interleaved buffer, and tiles are drawn from an index buffer.
       <figure class="step-shot tall"><img src="../img/csc133-tiles.webp" width="888" height="1200" loading="lazy" alt="Assignment 4: an 11 by 7 grid of randomly colored tiles with even gaps on a blue background."><figcaption>The 11 × 7 tile grid, each tile a random color. Screenshot from my Mac.</figcaption></figure></li>
     <li><strong>Grid data structures.</strong> A 2D integer array that loads from and saves to files, finds neighbors at distance 1, 2 and 3 with wrap-around edges, and shuffles itself with a seeded Fisher-Yates-Knuth shuffle. A "ping-pong" subclass adds a second buffer for the next state.</li>
     <li><strong>Game of Life.</strong> Applies Conway's rules using that ping-pong array and renders only the live cells each frame.
@@ -97,48 +97,29 @@
 
   <h2><span class="num">02</span>Architecture</h2>
   <figure>
-    <svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Packages: drivers call renderers; renderers use the window manager, vertex data manager and the Game of Life array; the array classes inherit 2D int array, ping-pong array, Game of Life array; the tic-tac-toe backend is a separate package.">
+    <svg viewBox="0 0 780 445" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Package diagram. Each driver starts one program: Driver06 the Game of Life renderer, DriverAOS the tile grid renderer, DriverTM the bunny renderer, DriverPPA the grid arrays, DriverTTT the tic-tac-toe player. SSGoLRenderer uses SSWindowManager, SSTime, SSVertexDataManager and SSGoLArray. SSAOSRenderer uses SSVertexDataManager; SSTMRenderer uses SSFileDataManager. SSGoLArray extends SSPingPongArray, which extends SS2DIntArray. The tic-tac-toe backend is a separate console package.">
       <style>
         .b{fill:#10161e;stroke:#2b3d51;stroke-width:1.5}
         .s{fill:#0f2233;stroke:#6cb6ff;stroke-width:1.5}
         .t{font:13px 'Space Grotesk',system-ui,sans-serif;fill:#e6edf3}
-        .m{font:11px 'JetBrains Mono',monospace;fill:#9aa7b4}
-        .a{stroke:#8b98a5;stroke-width:1.5;fill:none;marker-end:url(#ar3)}
+        .m{font:10.5px 'JetBrains Mono',monospace;fill:#9aa7b4}
+        .a{stroke:#5d6b79;stroke-width:1.4;fill:none;marker-end:url(#ar3)}
+        .ah{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#ar5)}
         .i{stroke:#3ddc97;stroke-width:1.5;fill:none;marker-end:url(#ar4)}
       </style>
       <defs>
-        <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8b98a5"/></marker>
+        <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5d6b79"/></marker>
+        <marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6cb6ff"/></marker>
         <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="none" stroke="#3ddc97"/></marker>
       </defs>
-      <text class="m" x="20" y="22">pkgDriver</text>
-      <rect class="b" x="20" y="32" width="150" height="56" rx="6"/><text class="t" x="32" y="56">Driver06, DriverTM,</text><text class="t" x="32" y="74">DriverAOS, DriverTTT</text>
-
-      <text class="m" x="220" y="22">pkgSSRenderEngine</text>
-      <rect class="s" x="220" y="32" width="170" height="56" rx="6"/><text class="t" x="232" y="56">SSGoLRenderer</text><text class="m" x="232" y="74">(also TM and AOS)</text>
-      <rect class="b" x="220" y="112" width="170" height="44" rx="6"/><text class="t" x="232" y="139">SSVertexDataManager</text>
-      <rect class="b" x="220" y="172" width="170" height="44" rx="6"/><text class="t" x="232" y="199">SSFileDataManager</text>
-
-      <text class="m" x="440" y="22">pkgSSUtils</text>
-      <rect class="b" x="440" y="32" width="150" height="44" rx="6"/><text class="t" x="452" y="59">SSWindowManager</text>
-      <rect class="b" x="440" y="112" width="150" height="36" rx="6"/><text class="t" x="452" y="135">SS2DIntArray</text>
-      <rect class="b" x="440" y="172" width="150" height="36" rx="6"/><text class="t" x="452" y="195">SSPingPongArray</text>
-      <rect class="s" x="440" y="232" width="150" height="36" rx="6"/><text class="t" x="452" y="255">SSGoLArray</text>
-      <path class="i" d="M515 170V150"/><path class="i" d="M515 230V210"/>
-      <text class="m" x="600" y="164">extends</text><text class="m" x="600" y="224">extends</text>
-
-      <text class="m" x="620" y="22">pkgSSTTTBackend</text>
-      <rect class="b" x="620" y="32" width="124" height="56" rx="6"/><text class="t" x="632" y="56">SSMachinePlayer</text><text class="m" x="632" y="74">Board, IOManager</text>
-
-      <path class="a" d="M170 60H218"/>
-      <path class="a" d="M390 54H438"/>
-      <path class="a" d="M305 88V110"/>
-      <path class="a" d="M390 76 C 420 120, 420 240, 438 250"/>
-      <path class="a" d="M95 88 C 95 300, 682 300, 682 90"/>
-      <text class="m" x="20" y="280">DriverTTT → tic-tac-toe (console only)</text>
+      <text class="m" x="10" y="22">pkgDriver</text><text class="m" x="180" y="22">pkgSSRenderEngine</text><text class="m" x="600" y="22">pkgSSUtils</text><rect class="s" x="10" y="40" width="130" height="36" rx="6"/><text class="t" x="20" y="62">Driver06</text><rect class="b" x="10" y="110" width="130" height="36" rx="6"/><text class="t" x="20" y="132">DriverAOS</text><rect class="b" x="10" y="180" width="130" height="36" rx="6"/><text class="t" x="20" y="202">DriverTM</text><rect class="b" x="10" y="250" width="130" height="36" rx="6"/><text class="t" x="20" y="272">DriverPPA</text><rect class="b" x="10" y="345" width="130" height="36" rx="6"/><text class="t" x="20" y="367">DriverTTT</text><rect class="b" x="10" y="398" width="130" height="42" rx="6"/><text class="t" x="20" y="416">SPOT</text><text class="m" x="20" y="432">shared constants</text><rect class="s" x="180" y="40" width="160" height="44" rx="6"/><text class="t" x="190" y="58">SSGoLRenderer</text><text class="m" x="190" y="74">assignment 6</text><rect class="b" x="180" y="110" width="160" height="44" rx="6"/><text class="t" x="190" y="128">SSAOSRenderer</text><text class="m" x="190" y="144">tile grid, assignment 4</text><rect class="b" x="180" y="180" width="160" height="44" rx="6"/><text class="t" x="190" y="198">SSTMRenderer</text><text class="m" x="190" y="214">bunny, assignment 1</text><rect class="s" x="600" y="102" width="160" height="34" rx="6"/><text class="t" x="610" y="123">SSTime</text><rect class="s" x="380" y="110" width="170" height="44" rx="6"/><text class="t" x="390" y="128">SSVertexDataManager</text><text class="m" x="390" y="144">tile vertices + indices</text><rect class="b" x="380" y="180" width="170" height="44" rx="6"/><text class="t" x="390" y="198">SSFileDataManager</text><text class="m" x="390" y="214">reads triangle data</text><rect class="s" x="600" y="40" width="160" height="44" rx="6"/><text class="t" x="610" y="58">SSWindowManager</text><text class="m" x="610" y="74">one shared window</text><rect class="b" x="600" y="170" width="160" height="36" rx="6"/><text class="t" x="610" y="192">SS2DIntArray</text><rect class="b" x="600" y="230" width="160" height="36" rx="6"/><text class="t" x="610" y="252">SSPingPongArray</text><rect class="s" x="600" y="290" width="160" height="36" rx="6"/><text class="t" x="610" y="312">SSGoLArray</text><rect class="b" x="600" y="350" width="160" height="36" rx="6"/><text class="t" x="610" y="372">SSRCPair</text><text class="m" x="180" y="330">pkgSSTTTBackend (console, no graphics)</text><rect class="b" x="180" y="340" width="370" height="48" rx="6"/><text class="t" x="190" y="358">SSMachinePlayer</text><text class="m" x="190" y="374">SSTTTBoard · SSIOManager · SSTTTSPOT</text><path class="ah" d="M140 58H178"/><path class="a" d="M140 132H178"/><path class="a" d="M140 202H178"/><path class="a" d="M140 364H178"/><path class="a" d="M140 268H570V248H598"/><path class="ah" d="M300 40V8H580V119H598"/><path class="ah" d="M300 40V8H680V38"/><path class="ah" d="M340 74C360 74 360 124 378 124"/><path class="a" d="M340 132H378"/><path class="a" d="M340 202H378"/><path class="ah" d="M340 64H360V308H598"/><path class="i" d="M680 230V208"/><path class="i" d="M680 290V268"/><text class="m" x="688" y="223">extends</text><text class="m" x="688" y="283">extends</text>
     </svg>
     <figcaption>
-      Each frame of the Game of Life: the array computes the next generation, the renderer rebuilds the index
-      buffer for live cells only, and one <code>glDrawElements</code> call draws them.
+      Taken from the code. Blue is the Game of Life path. Each frame, <code>SSGoLRenderer</code> builds the index buffer
+      from the current live cells and uploads it, advances <code>SSGoLArray</code> one generation, draws with one
+      <code>glDrawElements</code> call, and waits 300 ms using <code>SSTime</code>. Every renderer gets the same window
+      from <code>SSWindowManager.get()</code>. <code>Driver06</code> also prints one generation to the console before
+      opening the window.
     </figcaption>
   </figure>
 
