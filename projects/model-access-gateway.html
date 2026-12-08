@@ -180,6 +180,35 @@ try {
     crash.
   </p>
 
+  <h3>A bug final testing caught: 400 where it should be 404</h3>
+  <p>
+    During my last round of testing before submitting, a request to a path that doesn't exist came back as
+    <code>400 Bad Request</code> instead of <code>404 Not Found</code>. <code>serve()</code> already chose 404
+    for a wrong path and 405 for a wrong method, but it never got the chance: <code>readRequest()</code>
+    validated the headers first, so a <code>GET /nope</code> without an <code>X-User-ID</code> header failed
+    validation and returned 400. The bug was in the <em>order</em> of the checks, not in either check.
+  </p>
+  <p>
+    The fix was an early return in <code>readRequest()</code>, right after the headers are parsed: if the path
+    isn't <code>/chat</code> or the method isn't <code>POST</code>, skip the <code>/chat</code>-specific checks
+    and let <code>serve()</code> answer. One detail mattered: the early return still reads and discards any
+    declared body. Closing a socket with unread bytes can make the operating system send a reset, and the
+    client might never see the 404.
+  </p>
+<pre><code>if (!path.equals("/chat") || !method.equals("POST")) {
+    String declared = headers.get("content-length");
+    if (declared != null) {
+        int n = Integer.parseInt(declared);              <span class="dim">// (bad numbers are caught and ignored)</span>
+        if (n &gt; 0 &amp;&amp; n &lt;= MAX_QUERY_BYTES) input.readNBytes(n);   <span class="dim">// drain the body first</span>
+    }
+    return new IncomingRequest(method, path, Map.copyOf(headers), new byte[0]);
+}</code></pre>
+  <p>
+    After the fix, <code>GET /nope</code> and <code>POST /nope</code> with a body both return 404,
+    <code>GET /chat</code> returns 405 with <code>Allow: POST</code>, and a valid request still returns 200. I
+    reran the full test set, including the concurrent burst, to make sure nothing else changed.
+  </p>
+
   <h2 id="next"><span class="num">05</span>Limitations and what I'd improve</h2>
   <ul>
     <li><strong>Fixed windows allow bursts at the boundary.</strong> A default user can send 3 requests at 12:00:59 and 3 more at 12:01:00, which is 6 in about a second. A sliding window or a token bucket would smooth this out. I implemented a token bucket later, in my <a href="edge-policy-engine.html">edge policy engine</a>.</li>
@@ -191,12 +220,17 @@ try {
   <p class="req"><b>needs</b> Java 21, Bash and curl</p>
 <pre class="cmd"><code>git clone https://github.com/ssimran2053/model-access-gateway.git
 cd model-access-gateway
-./start.sh                  # terminal 1: Time, WHOIS, Redis and fLLM services
+./start.sh                  # terminal 1: Time, WHOIS, Redis and fLLM services (bash 4.3+, see note)
 java Gateway.java           # terminal 2: gateway on http://127.0.0.1:8080/chat
 
 # terminal 3: one request, then a burst that should hit the limit
 curl -i -X POST -H "X-User-ID: alice" -H "Content-Type: text/plain" --data "hello" http://127.0.0.1:8080/chat
 for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{http_code} " -X POST -H "X-User-ID: guest" -H "Content-Type: text/plain" --data "hi" http://127.0.0.1:8080/chat; done</code></pre>
+  <p>
+    <strong>macOS note:</strong> the provided <code>start.sh</code> ends with <code>wait -n</code>, which needs bash 4.3 or
+    newer. macOS ships bash 3.2, where the services stop right after starting. Install a newer bash with
+    <code>brew install bash</code> and run <code>"$(brew --prefix)/bin/bash" start.sh</code>.
+  </p>
   <p>Expected: <code>200</code> for alice, then <code>200 200 200 429 429</code> for the default-tier guest.</p>
 
   <nav class="pager" aria-label="More projects">
