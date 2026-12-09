@@ -290,3 +290,25 @@ if (typeof module !== "undefined") module.exports = { golStep };
     });
   });
 })();
+
+/* ---------- 13. Soft glow that follows the mouse across the page ---------- */
+(function () {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const glow = document.createElement("div");
+  glow.className = "cursor-glow";
+  glow.setAttribute("aria-hidden", "true");
+  document.body.appendChild(glow);
+  let x = 0, y = 0, queued = false;
+  window.addEventListener("mousemove", e => {
+    x = e.clientX; y = e.clientY;
+    glow.classList.add("on");
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(() => {
+        glow.style.transform = `translate(${x}px, ${y}px)`;
+        queued = false;
+      });
+    }
+  }, { passive: true });
+  document.documentElement.addEventListener("mouseleave", () => glow.classList.remove("on"));
+})();

@@ -600,3 +600,13 @@ article.pcard.clickable { cursor: pointer; }
 /* Copy-email button, footer date */
 button.btn { cursor: pointer; }
 footer .updated { font: 0.78rem var(--mono); color: var(--faint); margin-top: 6px; }
+
+/* Soft glow that follows the mouse (desktop only; added by main.js) */
+.cursor-glow {
+  position: fixed; left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px;
+  border-radius: 50%; pointer-events: none; z-index: 999; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(circle, rgba(108,182,255,0.13), rgba(61,220,151,0.04) 40%, transparent 65%);
+  mix-blend-mode: screen; will-change: transform;
+}
+.cursor-glow.on { opacity: 1; }
+html[data-theme="light"] .cursor-glow { mix-blend-mode: multiply; background: radial-gradient(circle, rgba(108,182,255,0.16), transparent 65%); }
