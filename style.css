@@ -597,9 +597,6 @@ a.tile { color: inherit; text-decoration: none; transition: transform .2s, borde
 a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: var(--link); border-top-color: var(--ack); outline: none; }
 article.pcard.clickable { cursor: pointer; }
 
-/* Skip link (visible only when focused with the keyboard), copy-email button, footer date */
-.skip-link { position: absolute; left: 12px; top: -60px; z-index: 1000; padding: 10px 14px; border-radius: 8px; background: var(--ack); color: #062016; font: 600 0.9rem var(--mono); text-decoration: none; transition: top .15s; }
-.skip-link:focus { top: 12px; outline: 2px solid var(--ink); outline-offset: 2px; }
-#content { position: relative; top: -70px; height: 0; outline: none; }
+/* Copy-email button, footer date */
 button.btn { cursor: pointer; }
 footer .updated { font: 0.78rem var(--mono); color: var(--faint); margin-top: 6px; }
