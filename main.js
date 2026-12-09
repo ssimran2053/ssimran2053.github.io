@@ -272,3 +272,21 @@ if (typeof module !== "undefined") module.exports = { golStep };
     });
   });
 })();
+
+/* ---------- 12. Copy email button ---------- */
+(() => {
+  if (typeof document === "undefined") return;
+  document.querySelectorAll(".copy-email").forEach(btn => {
+    const label = btn.textContent;
+    btn.addEventListener("click", async () => {
+      const email = btn.dataset.email;
+      let ok = false;
+      try { await navigator.clipboard.writeText(email); ok = true; } catch (e) {
+        const t = document.createElement("textarea"); t.value = email; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+        document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (e2) {} t.remove();
+      }
+      btn.textContent = ok ? "Copied!" : email;
+      setTimeout(() => { btn.textContent = label; }, 2000);
+    });
+  });
+})();
