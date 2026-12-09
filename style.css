@@ -595,3 +595,4 @@ html[data-theme="light"] .ttt-cell.last { border-color: #9a5b00; box-shadow: 0 0
 html[data-theme="light"] .txbar .rail { background: #dde4eb; }
 a.tile { color: inherit; text-decoration: none; transition: transform .2s, border-color .2s; }
 a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: var(--link); border-top-color: var(--ack); outline: none; }
+article.pcard.clickable { cursor: pointer; }

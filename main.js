@@ -253,3 +253,22 @@ if (typeof module !== "undefined") module.exports = { golStep };
   }));
   sync();
 })();
+
+/* ---------- 11. Whole project card is clickable (the title link stays the real, crawlable link) ---------- */
+(() => {
+  if (typeof document === "undefined") return;
+  document.querySelectorAll("article.pcard").forEach(card => {
+    const main = card.querySelector("h3 a[href]");
+    if (!main) return;
+    card.classList.add("clickable");
+    card.addEventListener("click", e => {
+      if (e.target.closest("a, button, input, video, [data-ttt]")) return;   // other links and controls keep working
+      if (window.getSelection && String(window.getSelection()).length) return; // let people select text
+      if (e.metaKey || e.ctrlKey || e.button === 1) window.open(main.href, "_blank", "noopener");
+      else main.click();
+    });
+    card.addEventListener("auxclick", e => {
+      if (e.button === 1 && !e.target.closest("a, button")) window.open(main.href, "_blank", "noopener");
+    });
+  });
+})();
